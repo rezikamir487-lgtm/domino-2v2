@@ -104,11 +104,19 @@ function renderSeats(room){
 function renderGame(room){
  const g=room.game;if(!g)return;
  $('scoreA').textContent=g.scores[0];$('scoreB').textContent=g.scores[1];
- $('seat1').innerHTML=`${esc(room.players[1]?.name||'لاعب 2')}<small>${g.handCounts[1]} قطع · ${g.current===1?'دوره الآن':''}</small>`;
- $('seat2').innerHTML=`${esc(room.players[2]?.name||'لاعب 3')}<small>${g.handCounts[2]} قطع · ${g.current===2?'دوره الآن':''}</small>`;
- $('seat3').innerHTML=`${esc(room.players[3]?.name||'لاعب 4')}<small>${g.handCounts[3]} قطع · ${g.current===3?'دوره الآن':''}</small>`;
- [1,2,3].forEach(s=>{if(room.players[s]&&!room.players[s].connected)$('seat'+s).insertAdjacentHTML('beforeend','<small>انقطع الاتصال</small>');});
- [1,2,3].forEach(s=>{const el=$('seat'+s);el.classList.toggle('active',g.current===s);});
+ const seatEls=[1,2,3].map(s=>$('seat'+s));
+ const rel=[1,2,3].map(offset=>(mySeat+offset)%4);
+ const areas=['left','top','right'];
+ rel.forEach((seat,i)=>{
+  const el=$('seat'+seat);if(!el)return;
+  const p=room.players[seat];const count=g.handCounts[seat]||0;
+  el.style.gridArea=areas[i];
+  el.innerHTML=`${esc(p?.name||'لاعب '+(seat+1))}<small>${count} قطع · ${g.current===seat?'دوره الآن':''}</small><div class="opponent-tiles" aria-label="أحجار مخفية">${Array.from({length:Math.min(count,12)},()=>'<i class="hidden-tile"></i>').join('')}</div>${p&&!p.connected?'<small>انقطع الاتصال</small>':''}`;
+  el.classList.toggle('active',g.current===seat);
+ });
+ $('hand-head-name')?.remove();
+ const handTitle=document.querySelector('.hand-head b');
+ if(handTitle)handTitle.textContent=(room.players[mySeat]?.name||'أنت')+' · أحجارك';
  $('board').innerHTML=g.board.length?g.board.map(t=>dominoHTML({a:t.left,b:t.right},'board-tile')).join(''):'<span class="empty-board">ابدأ بوضع أول قطعة</span>';
  $('leftEnd').textContent=g.ends?g.ends.left:'—';$('rightEnd').textContent=g.ends?g.ends.right:'—';
  const mine=g.hands[mySeat]||[];$('hand').innerHTML=mine.map(t=>dominoHTML(t,selectedTile===t.id?'selected':'',true)).join('');$('handCount').textContent=`${mine.length} قطع`;
