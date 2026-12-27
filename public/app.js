@@ -192,7 +192,7 @@ $('menuBtn').onclick=()=>$('quickMenu').classList.toggle('hidden');
 $('leaveQuick').onclick=()=>$('leaveGame').click();
 $('rulesQuick').onclick=()=>{toast('القواعد الحالية: '+state.rules.maxPip+' نقاط كحد أقصى، '+state.rules.handSize+' قطع لكل لاعب');$('quickMenu').classList.add('hidden');};
 $('soundQuick').onclick=()=>{$('speakerBtn').click();$('quickMenu').classList.add('hidden');};
-$('fitBoard').onclick=()=>{$('board').scrollTo({left:0,top:0,behavior:'smooth'});$('board').classList.remove('zoomed');};
+$('fitBoard').onclick=()=>{const b=$('board');b.scrollTo({left:Math.max(0,(b.scrollWidth-b.clientWidth)/2),top:0,behavior:'smooth'});b.classList.remove('zoomed');};
 $('layoutToggle').onclick=()=>document.body.classList.toggle('compact-layout');
 $('dragToggle').onclick=()=>{dragMode=!dragMode;$('dragToggle').textContent=dragMode?'السحب: تشغيل':'السحب: إيقاف';$('dragToggle').setAttribute('aria-pressed',String(dragMode));};
 $('hand').addEventListener('dragstart',e=>{const el=e.target.closest('[data-tile]');if(!el||!dragMode||!state||state.game.current!==mySeat){e.preventDefault();return;}e.dataTransfer.setData('text/plain',el.dataset.tile);});
