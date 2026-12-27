@@ -1,0 +1,141 @@
+const socket = io();
+const $ = id => document.getElementById(id);
+let state = null, mySeat = -1, selectedTile = null, myName = 'لاعب', roomCode = '', chatMine = [];
+// WebRTC mesh: private voice is relayed only between the four seats in this room.
+let localStream = null, voiceEnabled = false, speakerEnabled = true;
+const peerConnections = new Map();
+const screens = ['home','lobby','game'];
+const SESSION_KEY='domino-session';
+function readSession(store){try{return JSON.parse(window[store].getItem(SESSION_KEY));}catch{return null;}}
+function writeSession(s){for(const store of ['sessionStorage','localStorage']){try{s?window[store].setItem(SESSION_KEY,JSON.stringify(s)):window[store].removeItem(SESSION_KEY);}catch{}}}
+function savedSession(){return readSession('sessionStorage')||readSession('localStorage');}
+function closeVoicePeer(seat){peerConnections.get(seat)?.close();peerConnections.delete(seat);$('remote-audio-'+seat)?.remove();}
+function show(id){screens.forEach(s=>$(s).classList.toggle('hidden',s!==id));}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function dominoHTML(tile, cls='', selectable=false){return `<div class="domino ${cls}" ${selectable?`data-tile="${tile.id}"`:''}><span class="pip">${tile.a}</span><span class="pip">${tile.b}</span></div>`;}
+socket.on('connect',()=>{$('connectionDot').parentElement.classList.add('online');$('connectionText').textContent='متصل';
+ const own=readSession('sessionStorage'),s=own||readSession('localStorage');
+ if(s&&!s.left)socket.emit('room:rejoin',{code:s.code,token:s.token,takeover:!!own});});
+socket.on('disconnect',()=>{$('connectionDot').parentElement.classList.remove('online');$('connectionText').textContent='انقطع الاتصال';[...peerConnections.keys()].forEach(closeVoicePeer);});
+socket.on('room:session',({code,token})=>writeSession({code,token}));
+socket.on('room:session-expired',()=>{writeSession(null);if(state){toast('انتهت صلاحية الغرفة.');state=null;document.getElementById('roundOverlay')?.remove();show('home');}});
+socket.on('voice:reset',({seat})=>closeVoicePeer(seat));
+socket.on('room:created',({code})=>{roomCode=code;$('inviteCode').textContent=code;show('lobby');});
+socket.on('room:update',room=>{
+ state=room;roomCode=room.code; $('inviteCode').textContent=room.code;$('gameRoomCode').textContent=room.code;
+ mySeat=room.yourSeat;
+ syncVoicePeers(room);
+ if(room.status==='waiting'){
+  show('lobby'); $('hostRules').classList.toggle('hidden',mySeat!==room.hostSeat);
+  $('maxPip').value=room.rules.maxPip; $('handSize').value=room.rules.handSize; $('targetScore').value=room.rules.targetScore; $('allowDraw').value=String(room.rules.allowDraw);
+  [...$('handSize').options].forEach(o=>o.disabled=Number(o.value)*4>(room.rules.maxPip+1)*(room.rules.maxPip+2)/2);
+  renderSeats(room); const count=room.players.filter(Boolean).length;
+  $('startBtn').disabled=mySeat!==room.hostSeat||room.players.filter(p=>p?.connected).length!==4; $('startBtn').textContent=`ابدأ المباراة (${count}/4)`;
+  $('lobbyHint').textContent=count===4?'اكتمل الفريقان. يمكن لمنشئ الغرفة بدء المباراة.':'شارك الرمز مع ثلاثة أصدقاء للبدء.';
+ } else {show('game');renderGame(room);}
+});
+socket.on('app:error',toast);
+socket.on('chat:message',m=>{chatMine.push(m);renderChat();});
+socket.on('voice:signal', async ({fromSeat,payload}={}) => {
+ try {
+  const pc = getPeerConnection(fromSeat);
+  if(payload?.description){
+   await pc.setRemoteDescription(payload.description);
+   if(payload.description.type==='offer'){await pc.setLocalDescription(await pc.createAnswer());sendVoiceSignal(fromSeat,{description:pc.localDescription});}
+  } else if(payload?.candidate){await pc.addIceCandidate(payload.candidate);}
+ } catch(err){console.warn('Voice signaling error',err);toast('تعذر إنشاء الاتصال الصوتي مع أحد اللاعبين.');}
+});
+socket.on('voice:error', msg=>toast(msg));
+function sendVoiceSignal(targetSeat,payload){socket.emit('voice:signal',{targetSeat,payload});}
+function getPeerConnection(seat){
+ if(peerConnections.has(seat)) return peerConnections.get(seat);
+ const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
+ peerConnections.set(seat,pc);
+ if(localStream) localStream.getTracks().forEach(track=>pc.addTrack(track,localStream));
+ pc.onicecandidate=e=>{if(e.candidate)sendVoiceSignal(seat,{candidate:e.candidate});};
+ pc.ontrack=e=>{let audio=$('remote-audio-'+seat);if(!audio){audio=document.createElement('audio');audio.id='remote-audio-'+seat;audio.autoplay=true;audio.playsInline=true;$('remoteAudios').appendChild(audio);}audio.srcObject=e.streams[0];audio.muted=!speakerEnabled;audio.play().catch(()=>{});};
+ pc.onconnectionstatechange=()=>renderVoicePeers();
+ return pc;
+}
+async function negotiateVoice(seat){
+ const pc=getPeerConnection(seat);
+ if(pc.signalingState==='stable'){
+  try{await pc.setLocalDescription(await pc.createOffer());sendVoiceSignal(seat,{description:pc.localDescription});}catch(e){console.warn(e);}
+ }
+}
+function syncVoicePeers(room){
+ if(mySeat<0||!room?.players)return;
+ const present=new Set();
+ room.players.forEach((player,seat)=>{if(player&&seat!==mySeat&&player.connected){present.add(seat);getPeerConnection(seat);if(mySeat<seat)negotiateVoice(seat);}});
+ for(const [seat,pc] of peerConnections){if(!present.has(seat)){pc.close();peerConnections.delete(seat);$('remote-audio-'+seat)?.remove();}}
+ renderVoicePeers();
+}
+function renderVoicePeers(){
+ const names=state?.players||[];
+ const peers=[...peerConnections.keys()].map(seat=>{const pc=peerConnections.get(seat);const p=names[seat];return `<span class="voice-peer">${esc(p?.name||'لاعب '+(seat+1))}: ${pc.connectionState==='connected'?'متصل صوتياً':'جارٍ الاتصال'}</span>`;});
+ $('voicePeers').innerHTML=peers.join('')||'بانتظار اتصال اللاعبين...';
+ $('voiceStatus').textContent=voiceEnabled?'الميكروفون مفعّل — أعضاء الغرفة فقط':'الميكروفون متوقف';
+ $('micBtn').textContent=voiceEnabled?'🎙 إيقاف الميكروفون':'🎙 تشغيل الميكروفون';$('micBtn').classList.toggle('active',voiceEnabled);$('micBtn').setAttribute('aria-pressed',String(voiceEnabled));
+ $('speakerBtn').textContent=speakerEnabled?'🔊 الصوت يعمل':'🔇 كتم الصوت';$('speakerBtn').classList.toggle('active',!speakerEnabled);$('speakerBtn').setAttribute('aria-pressed',String(!speakerEnabled));
+}
+async function toggleMicrophone(){
+ if(voiceEnabled){voiceEnabled=false;localStream?.getAudioTracks().forEach(t=>t.enabled=false);renderVoicePeers();return;}
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error('المتصفح لا يدعم الوصول إلى الميكروفون. استخدم HTTPS.');
+  if(!localStream) localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+  localStream.getAudioTracks().forEach(track=>track.enabled=true);
+  voiceEnabled=true;
+  for(const [seat,pc] of peerConnections){
+   const senders=pc.getSenders();
+   for(const track of localStream.getAudioTracks()){const sender=senders.find(x=>x.track?.kind==='audio');if(sender)await sender.replaceTrack(track);else pc.addTrack(track,localStream);}
+   await negotiateVoice(seat);
+  }
+  renderVoicePeers();
+ }catch(err){voiceEnabled=false;toast(err.name==='NotAllowedError'?'اسمح للمتصفح باستخدام الميكروفون.':(err.message||'تعذر تشغيل الميكروفون.'));renderVoicePeers();}
+}
+function toggleSpeaker(){speakerEnabled=!speakerEnabled;document.querySelectorAll('#remoteAudios audio').forEach(a=>a.muted=!speakerEnabled);renderVoicePeers();}
+$('micBtn').onclick=toggleMicrophone;$('speakerBtn').onclick=toggleSpeaker;
+window.addEventListener('beforeunload',()=>{localStream?.getTracks().forEach(t=>t.stop());peerConnections.forEach(pc=>pc.close());});
+function renderSeats(room){
+ const seatHTML=(p,i)=>p?`<div class="seat ${p.connected?'':'offline'}"><div class="avatar">${i+1}</div><div><div class="seat-name">${esc(p.name)} ${i===mySeat?'(أنت)':''}</div><small>${p.connected?'متصل':'غير متصل'} · المقعد ${i+1}</small></div></div>`:`<div class="seat"><div class="avatar">＋</div><div><div class="seat-name">بانتظار لاعب</div><small>المقعد ${i+1}</small></div></div>`;
+ $('teamA').innerHTML=seatHTML(room.players[0],0)+seatHTML(room.players[2],2);$('teamB').innerHTML=seatHTML(room.players[1],1)+seatHTML(room.players[3],3);
+}
+function renderGame(room){
+ const g=room.game;if(!g)return;
+ $('scoreA').textContent=g.scores[0];$('scoreB').textContent=g.scores[1];
+ $('seat1').innerHTML=`${esc(room.players[1]?.name||'لاعب 2')}<small>${g.handCounts[1]} قطع · ${g.current===1?'دوره الآن':''}</small>`;
+ $('seat2').innerHTML=`${esc(room.players[2]?.name||'لاعب 3')}<small>${g.handCounts[2]} قطع · ${g.current===2?'دوره الآن':''}</small>`;
+ $('seat3').innerHTML=`${esc(room.players[3]?.name||'لاعب 4')}<small>${g.handCounts[3]} قطع · ${g.current===3?'دوره الآن':''}</small>`;
+ [1,2,3].forEach(s=>{if(room.players[s]&&!room.players[s].connected)$('seat'+s).insertAdjacentHTML('beforeend','<small>انقطع الاتصال</small>');});
+ [1,2,3].forEach(s=>{const el=$('seat'+s);el.classList.toggle('active',g.current===s);});
+ $('board').innerHTML=g.board.length?g.board.map(t=>dominoHTML({a:t.left,b:t.right},'board-tile')).join(''):'<span class="empty-board">ابدأ بوضع أول قطعة</span>';
+ $('leftEnd').textContent=g.ends?g.ends.left:'—';$('rightEnd').textContent=g.ends?g.ends.right:'—';
+ const mine=g.hands[mySeat]||[];$('hand').innerHTML=mine.map(t=>dominoHTML(t,selectedTile===t.id?'selected':'',true)).join('');$('handCount').textContent=`${mine.length} قطع`;
+ $('turnText').textContent=room.status==='finished'?`انتهت المباراة! الفائز: الفريق ${g.winner+1}`:room.status==='round-over'?'انتهت الجولة — بانتظار الجولة التالية':g.current===mySeat?'دورك الآن — اختر قطعة ثم الطرف المناسب':'دور '+(room.players[g.current]?.name||'لاعب آخر');
+ $('teamPill').textContent='الفريق 1: المقعدان 1 و3 · الفريق 2: المقعدان 2 و4';
+ $('drawBtn').disabled=g.current!==mySeat||!room.rules.allowDraw||!!(mine.length&&g.ends&&mine.some(t=>t.a===g.ends.left||t.b===g.ends.left||t.a===g.ends.right||t.b===g.ends.right));
+ const canPlay=g.ends?mine.some(t=>[t.a,t.b].some(n=>n===g.ends.left||n===g.ends.right)):mine.length>0;
+ $('passBtn').disabled=room.status!=='playing'||g.current!==mySeat||canPlay||(room.rules.allowDraw&&g.boneyardCount>0);
+ if(room.status==='round-over'||room.status==='finished'){
+  document.getElementById('roundOverlay')?.remove();
+  {const ov=document.createElement('div');ov.id='roundOverlay';ov.className='panel';ov.style.cssText='position:fixed;z-index:5;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(90%,420px);text-align:center';ov.innerHTML=`<h2>${room.status==='finished'?'انتهت المباراة!':'انتهت الجولة'}</h2><p class="muted">${esc(g.lastAction)}</p><button id="nextRound" class="btn primary full" ${room.status==='round-over'&&mySeat!==room.hostSeat?'disabled':''}>${room.status==='finished'?'العودة إلى الانتظار':'الجولة التالية'}</button>`;document.body.appendChild(ov);$('nextRound').onclick=()=>{ov.remove();if(room.status==='round-over')socket.emit('game:next');else{writeSession(null);location.reload();}};}
+ }else document.getElementById('roundOverlay')?.remove();
+}
+function renderChat(){const box=$('chatMessages');box.innerHTML=chatMine.map(m=>`<div class="chat-message ${m.seat===mySeat?'mine':''}"><small>${esc(m.name)}</small>${esc(m.text)}</div>`).join('')||'<div class="chat-empty">ابدأ الحديث مع فريقك 👋</div>';box.scrollTop=box.scrollHeight;}
+$('createBtn').onclick=()=>{myName=($('playerName').value||'لاعب').trim().slice(0,18);socket.emit('room:create',{name:myName,rules:{maxPip:6,handSize:7,targetScore:100,allowDraw:true}});};
+$('joinBtn').onclick=()=>{myName=($('playerName').value||'لاعب').trim().slice(0,18);const code=$('roomCode').value.trim().toUpperCase(),s=savedSession();socket.emit('room:join',{name:myName,code,token:s?.code===code?s.token:undefined});};
+$('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText(roomCode);toast('تم نسخ رمز الغرفة');}catch{toast('رمز الغرفة: '+roomCode);}};
+$('startBtn').onclick=()=>socket.emit('game:start');
+$('maxPip').onchange=$('handSize').onchange=$('targetScore').onchange=$('allowDraw').onchange=()=>socket.emit('room:rules',{maxPip:$('maxPip').value,handSize:$('handSize').value,targetScore:$('targetScore').value,allowDraw:$('allowDraw').value});
+$('hand').onclick=e=>{const el=e.target.closest('[data-tile]');if(!el||!state||state.game.current!==mySeat)return;selectedTile=el.dataset.tile;const tile=(state.game.hands[mySeat]||[]).find(t=>t.id===selectedTile);if(!tile)return;
+ if(!state.game.ends){socket.emit('game:play',{tileId:selectedTile,side:'right'});selectedTile=null;return;}
+ const l=tile.a===state.game.ends.left||tile.b===state.game.ends.left;const r=tile.a===state.game.ends.right||tile.b===state.game.ends.right;
+ if(l&&r){const side=confirm('هذه القطعة تناسب الطرفين. اضغط موافق لوضعها يساراً أو إلغاء لوضعها يميناً.')?'left':'right';socket.emit('game:play',{tileId:selectedTile,side});selectedTile=null;}
+ else if(l){socket.emit('game:play',{tileId:selectedTile,side:'left'});selectedTile=null;}
+ else if(r){socket.emit('game:play',{tileId:selectedTile,side:'right'});selectedTile=null;}
+ else toast('هذه القطعة لا تناسب أي طرف.');
+};
+$('drawBtn').onclick=()=>socket.emit('game:draw');$('passBtn').onclick=()=>socket.emit('game:pass');
+$('chatForm').onsubmit=e=>{e.preventDefault();const text=$('chatInput').value.trim();if(text){socket.emit('chat:send',{text});$('chatInput').value='';}};
+$('leaveLobby').onclick=$('leaveGame').onclick=()=>{socket.emit('room:leave');const s=savedSession();if(s)writeSession(state?.status==='waiting'?null:{...s,left:true});toast('غادرت الواجهة. يمكنك تحديث الصفحة للانضمام إلى غرفة أخرى.');setTimeout(()=>location.reload(),700);};
