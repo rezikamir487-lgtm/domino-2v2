@@ -1,0 +1,27 @@
+name: Expand uploaded Domino project
+on:
+  push:
+    paths:
+      - ".github/workflows/expand-project.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  expand:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Expand project archive
+        run: |
+          unzip -o domino-2v2-fixed.zip
+          cp -R domino-2v2/. .
+          git add package.json server.js public README.md
+          if git diff --cached --quiet; then
+            echo "No expanded project changes."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Expand Domino 2v2 project files"
+            git push
+          fi
