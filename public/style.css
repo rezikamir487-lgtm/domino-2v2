@@ -300,3 +300,16 @@ body.in-game main{min-height:0}
 @media(min-width:801px){
  body.in-game .app-shell{max-width:560px}
 }
+
+
+/* Portrait game layout: keep the original vertical screenshot composition. */
+.rotate-notice{display:none!important}
+body.in-game{overflow:auto!important}
+body.in-game .app-shell{position:relative!important;inset:auto!important;width:auto!important;height:auto!important;max-width:540px!important;min-height:100dvh!important;transform:none!important;overflow:visible!important;margin:0 auto!important}
+body.in-game .game-layout{display:flex!important;flex-direction:column!important;width:100%!important;max-width:520px!important;height:auto!important;min-height:0!important;grid-template-columns:none!important;grid-template-rows:none!important;grid-template-areas:none!important}
+body.in-game .table-wrap{width:100%!important;aspect-ratio:1/1!important;height:auto!important;min-height:0!important;max-height:none!important;transform:none!important;grid-template-columns:52px minmax(0,1fr) 52px!important;grid-template-rows:minmax(0,1fr)!important;grid-template-areas:"left center right"!important}
+body.in-game .opponent-top{order:1!important}
+body.in-game .table-wrap{order:2!important}
+body.in-game .game-bottom{order:3!important}
+body.in-game .chat-panel{order:4!important;max-height:230px!important;min-height:170px!important}
+@media(max-width:390px){body.in-game .table-wrap{grid-template-columns:44px minmax(0,1fr) 44px!important}}
