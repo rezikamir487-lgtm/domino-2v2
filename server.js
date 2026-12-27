@@ -67,9 +67,15 @@ function startGame(room, preserveScore = false) {
   const hands = [[], [], [], []];
   for (let i = 0; i < handSize; i++) for (let s = 0; s < 4; s++) hands[s].push(pile.pop());
   let startSeat = 0; let best = -1;
-  for (let s = 0; s < 4; s++) for (const t of hands[s]) {
-    const score = t.a === t.b ? 100 + t.a : t.a + t.b;
-    if (score > best) { best = score; startSeat = s; }
+  if (preserveScore && room.game?.roundWinner === 0 || preserveScore && room.game?.roundWinner === 1) {
+    const winningTeam = room.game.roundWinner;
+    const candidates = [winningTeam, winningTeam + 2];
+    startSeat = candidates[Math.floor(Math.random() * candidates.length)];
+  } else {
+    for (let s = 0; s < 4; s++) for (const t of hands[s]) {
+      const score = t.a === t.b ? 100 + t.a : t.a + t.b;
+      if (score > best) { best = score; startSeat = s; }
+    }
   }
   room.game = { hands, boneyard: pile, board: [], ends: null, current: startSeat,
     scores: previousScores, passes: 0, lastAction: 'بدأت الجولة', round: nextRound };
@@ -270,7 +276,9 @@ io.on('connection', socket => {
     io.to(room.code).emit('chat:message', { name: room.players[seat].name, seat, text: message, at: Date.now() });
   });
   socket.on('game:next', () => {
-    const { room, seat } = getPlayer(socket); if (!room || seat < 0 || seat !== hostSeat(room) || room.status !== 'round-over') return;
+    const { room, seat } = getPlayer(socket); if (!room || seat < 0 || room.status !== 'round-over') return;
+    const winner = room.game.roundWinner;
+    if (winner !== -1 && team(seat) !== winner) return errorTo(socket, 'الجولة التالية متاحة للفريق الفائز فقط.');
     startGame(room, true);
   });
   socket.on('disconnect', () => dropPlayer(socket));
