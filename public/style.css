@@ -146,3 +146,53 @@ body.in-game .rotate-notice{display:none}
 }
 
 @media (orientation:landscape){body.in-game .domino.board-tile.double .pip{width:100%;height:50%;padding:3px 5px}}
+
+/* Fallback: rotate the whole game viewport when the browser refuses orientation lock */
+@media (orientation:portrait){
+ body.in-game.landscape-emulated{overflow:hidden;width:100vw;height:100dvh}
+ body.in-game.landscape-emulated .app-shell{position:fixed;top:0;left:100vw;width:100dvh;height:100vw;max-width:none;margin:0;padding:7px 12px 9px;overflow:hidden;transform:rotate(90deg);transform-origin:top left;display:flex;flex-direction:column}
+ body.in-game.landscape-emulated .topbar{height:34px;min-height:34px;margin:0 0 6px;border:0;flex:0 0 34px}
+ body.in-game.landscape-emulated .brand-mark{width:28px;height:28px;font-size:18px}
+ body.in-game.landscape-emulated .brand b{font-size:14px}
+ body.in-game.landscape-emulated .brand small{font-size:8px}
+ body.in-game.landscape-emulated main{min-height:0;flex:1;overflow:hidden}
+ body.in-game.landscape-emulated .game-layout{height:calc(100vw - 48px);min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 230px;grid-template-rows:48px minmax(0,1fr) 94px;grid-template-areas:"top top" "table chat" "hand chat";gap:7px}
+ body.in-game.landscape-emulated .game-top{grid-area:top;padding:5px 12px;border-radius:13px}
+ body.in-game.landscape-emulated .game-top>div:first-child strong{font-size:14px}
+ body.in-game.landscape-emulated .scoreboard{gap:12px}
+ body.in-game.landscape-emulated .scoreboard b{font-size:18px}
+ body.in-game.landscape-emulated .table-wrap{grid-area:table;min-height:0;height:100%;padding:8px;grid-template-columns:66px minmax(0,1fr) 66px;grid-template-rows:52px minmax(0,1fr);gap:4px;border-width:5px;border-radius:22px}
+ body.in-game.landscape-emulated .opponent{padding:5px 4px;font-size:11px;border-radius:12px;min-width:0}
+ body.in-game.landscape-emulated .opponent-top{min-width:135px;flex-direction:row}
+ body.in-game.landscape-emulated .opponent-row .opponent{font-size:10px;flex-direction:column;gap:3px}
+ body.in-game.landscape-emulated .table-center{padding:2px 6px;overflow:hidden}
+ body.in-game.landscape-emulated .team-pill{font-size:9px;padding:3px 10px}
+ body.in-game.landscape-emulated .board{width:100%;max-width:100%;min-height:0;height:100%;margin:4px auto;display:flex;flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:2px;overflow-x:auto;overflow-y:hidden;direction:ltr;padding:8px 4px}
+ body.in-game.landscape-emulated .domino.board-tile{width:56px;height:34px;flex:0 0 56px;border-radius:6px}
+ body.in-game.landscape-emulated .domino.board-tile .pip{width:50%;height:100%;font-size:0}
+ body.in-game.landscape-emulated .domino.board-tile.double{width:34px;height:58px;flex-basis:34px;flex-direction:column}
+ body.in-game.landscape-emulated .domino.board-tile.double:after{left:3px;right:3px;top:50%;bottom:auto;width:auto;height:1px}
+ body.in-game.landscape-emulated .domino.board-tile.double .pip{width:100%;height:50%;padding:3px 5px}
+ body.in-game.landscape-emulated .ends{font-size:9px;gap:14px}
+ body.in-game.landscape-emulated .turn-text{font-size:10px;margin-top:3px}
+ body.in-game.landscape-emulated .game-bottom{grid-area:hand;padding:5px 10px;border-radius:13px;display:flex;align-items:center;gap:10px;overflow:hidden}
+ body.in-game.landscape-emulated .hand-head{display:flex;flex-direction:column;min-width:80px;margin:0;font-size:11px}
+ body.in-game.landscape-emulated .hand-head span{font-size:9px}
+ body.in-game.landscape-emulated .hand{flex:1;min-width:0;min-height:0;padding:2px;justify-content:flex-start;gap:6px;overflow-x:auto}
+ body.in-game.landscape-emulated .hand .domino{width:52px;height:31px}
+ body.in-game.landscape-emulated .game-actions{width:150px;flex-direction:column;gap:4px}
+ body.in-game.landscape-emulated .game-actions .btn{padding:5px;font-size:10px}
+ body.in-game.landscape-emulated .chat-panel{grid-area:chat;min-height:0;max-height:none;height:100%;border-radius:14px}
+ body.in-game.landscape-emulated .chat-head{padding:8px 10px;font-size:12px}
+ body.in-game.landscape-emulated .voice-box{padding:8px;margin:6px;border-radius:11px}
+ body.in-game.landscape-emulated .voice-head b{font-size:11px}
+ body.in-game.landscape-emulated .voice-head small,.voice-live{font-size:9px}
+ body.in-game.landscape-emulated .voice-actions{margin-top:5px;gap:4px}
+ body.in-game.landscape-emulated .voice-actions .btn{min-width:0;padding:6px 4px;font-size:9px}
+ body.in-game.landscape-emulated .voice-peers{font-size:9px;margin-top:4px}
+ body.in-game.landscape-emulated .chat-messages{padding:7px;gap:5px}
+ body.in-game.landscape-emulated .chat-message{font-size:10px;padding:5px 7px}
+ body.in-game.landscape-emulated .chat-form{padding:6px;gap:5px}
+ body.in-game.landscape-emulated .chat-form input{font-size:10px;padding:7px}
+ body.in-game.landscape-emulated .chat-form button{font-size:10px;padding:6px 8px}
+}
