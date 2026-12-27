@@ -160,7 +160,7 @@ function localMove(seat,tileId,side){
  else if(side==='left'){if(tile.a===g.ends.left)placed={...tile,left:tile.b,right:tile.a};else if(tile.b===g.ends.left)placed={...tile,left:tile.a,right:tile.b};else return false;g.board.unshift(placed);g.ends.left=placed.left;}
  else {if(tile.a===g.ends.right)placed={...tile,left:tile.a,right:tile.b};else if(tile.b===g.ends.right)placed={...tile,left:tile.b,right:tile.a};else return false;g.board.push(placed);g.ends.right=placed.right;}
  hand.splice(idx,1);g.handCounts=g.hands.map(h=>h.length);g.passes=0;g.lastAction=state.players[seat].name+' لعب قطعة';
- if(!hand.length){state.status='round-over';g.lastAction+=' وأنهى أحجاره!';}
+ if(!hand.length){state.status='round-over';g.roundWinner=seat%2;g.lastAction+=' وأنهى أحجاره!';}
  else g.current=(seat+1)%4;
  renderGame(state);return true;
 }
