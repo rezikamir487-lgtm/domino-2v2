@@ -10,13 +10,13 @@ function readSession(store){try{return JSON.parse(window[store].getItem(SESSION_
 function writeSession(s){for(const store of ['sessionStorage','localStorage']){try{s?window[store].setItem(SESSION_KEY,JSON.stringify(s)):window[store].removeItem(SESSION_KEY);}catch{}}}
 function savedSession(){return readSession('sessionStorage')||readSession('localStorage');}
 function closeVoicePeer(seat){peerConnections.get(seat)?.close();peerConnections.delete(seat);$('remote-audio-'+seat)?.remove();}
-function updateGameOrientation(){document.body.classList.toggle('landscape-emulated',document.body.classList.contains('in-game')&&matchMedia('(orientation: portrait)').matches);}
+function updateGameOrientation(){document.body.classList.remove('landscape-emulated');}
 function show(id){screens.forEach(s=>$(s).classList.toggle('hidden',s!==id));document.body.classList.toggle('in-game',id==='game');updateGameOrientation();}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function pipHTML(n){const spots={0:[],1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9],7:[1,3,4,5,6,7,9],8:[1,2,3,4,6,7,8,9],9:[1,2,3,4,5,6,7,8,9]};const many=n>9;return '<span class="pip'+(many?' many':'')+'">'+(many?Array.from({length:n},(_,i)=>'<i class="dot"></i>').join(''):(spots[n]||[]).map(p=>'<i class="dot d'+p+'"></i>').join(''))+'</span>';}
 function dominoHTML(tile, cls='', selectable=false){return `<div class="domino ${cls}" ${selectable?`data-tile="${tile.id}" draggable="true"`:''}>${pipHTML(tile.a)}${pipHTML(tile.b)}</div>`;}
-async function requestLandscape(){try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();if(screen.orientation?.lock)await screen.orientation.lock('landscape');}catch(e){toast('أدر الهاتف أفقياً؛ قد لا يسمح المتصفح بقفل الاتجاه.');}}
+function requestLandscape(){document.body.classList.remove('landscape-emulated');}
 
 function showLocalSidePicker(tileId){
  document.getElementById('sidePicker')?.remove();const box=document.createElement('div');box.id='sidePicker';box.className='choice-backdrop';box.innerHTML='<div class="choice-card" dir="rtl"><div class="choice-icon">↔</div><h3>اختر جهة اللعب</h3><p>هذه القطعة تناسب طرفي السلسلة.</p><div class="choice-actions"><button class="btn primary" data-side="right">الطرف الأيمن ←</button><button class="btn secondary" data-side="left">→ الطرف الأيسر</button></div><button class="choice-cancel">إلغاء</button></div>';
@@ -182,7 +182,7 @@ $('offlineBtn').onclick=startOfflinePractice;
 $('createBtn').onclick=()=>{offlineMode=false;clearTimeout(botTimer);$('chatInput').disabled=false;$('chatForm').querySelector('button').disabled=false;$('micBtn').disabled=false;$('speakerBtn').disabled=false;myName=($('playerName').value||'لاعب').trim().slice(0,18);socket.emit('room:create',{name:myName,rules:{maxPip:6,handSize:7,targetScore:100,allowDraw:true}});};
 $('joinBtn').onclick=()=>{myName=($('playerName').value||'لاعب').trim().slice(0,18);const code=$('roomCode').value.trim().toUpperCase(),s=savedSession();socket.emit('room:join',{name:myName,code,token:s?.code===code?s.token:undefined});};
 $('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText(roomCode);toast('تم نسخ رمز الغرفة');}catch{toast('رمز الغرفة: '+roomCode);}};
-$('startBtn').onclick=()=>{requestLandscape();socket.emit('game:start');};
+$('startBtn').onclick=()=>{socket.emit('game:start');};
 $('rotateBtn')?.addEventListener('click',requestLandscape);
 window.addEventListener('resize',updateGameOrientation);
 window.addEventListener('orientationchange',updateGameOrientation);
