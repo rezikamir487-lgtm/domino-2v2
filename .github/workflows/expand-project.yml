@@ -1,4 +1,5 @@
 name: Expand uploaded Domino project
+# Trigger expansion on this workflow update.
 on:
   push:
     paths:
