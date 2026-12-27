@@ -196,3 +196,28 @@ body.in-game .rotate-notice{display:none}
  body.in-game.landscape-emulated .chat-form input{font-size:10px;padding:7px}
  body.in-game.landscape-emulated .chat-form button{font-size:10px;padding:6px 8px}
 }
+
+
+/* Reference-inspired compact game controls and turn state */
+.game-top{position:relative}
+.utility-wrap{position:relative}
+.icon-btn,.mini-tool{border:1px solid #b9d3ef66;background:#102d56;color:#f4e2b3;border-radius:50%;width:38px;height:38px;font:inherit;cursor:pointer}
+.quick-menu{position:absolute;z-index:30;top:44px;left:0;min-width:180px;padding:8px;border:1px solid #c5d8e8;background:#10294a;border-radius:12px;box-shadow:0 12px 28px #0008}
+.quick-menu button{display:block;width:100%;padding:10px;background:transparent;border:0;color:#f3e8ca;text-align:right;font:inherit;cursor:pointer}
+.quick-menu button+button{border-top:1px solid #ffffff20}
+.turn-pill{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:5px 13px;margin-bottom:7px;border:1px solid #d9c38b;border-radius:20px;background:#132f53;color:#e9d7a9;font-size:12px}
+.opponent.active .seat-avatar,.seat-avatar.turn-active{background:#62bd68!important;color:#082c16!important;box-shadow:0 0 0 3px #62bd6844,0 0 15px #5cdb70}
+.opponent.active{border-color:#69d77b;box-shadow:0 0 0 2px #64d87935}
+.board-tools{display:flex;justify-content:flex-end;gap:5px;margin:0 auto 4px;max-width:100%}
+.board-tools .mini-tool{width:28px;height:28px;font-size:16px}
+.board{flex-wrap:nowrap;overflow:auto;justify-content:center;scrollbar-width:thin;scroll-behavior:smooth;padding:12px 5px;min-height:90px}
+.domino.valid-tile{box-shadow:0 0 0 2px #73d78a,0 3px 0 #9e927b}
+.domino.invalid-tile{opacity:.55;filter:saturate(.65)}
+.domino.selected{opacity:1;filter:none}
+.hand-mode{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:var(--muted);font-size:10px}
+.hand-mode .mini-tool{width:auto;height:auto;border-radius:9px;padding:5px 10px;font-size:10px}
+.game-actions small{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-right:5px;border-radius:9px;background:#f3d99a;color:#26354b;font-size:10px}
+.game-actions .btn:disabled{opacity:.32}
+.compact-layout .table-wrap{min-height:390px;transform:scale(.98);transform-origin:top center}
+.table-wrap{touch-action:pan-y}
+@media(max-width:800px){.game-top{gap:8px}.game-top .scoreboard{gap:8px}.turn-pill{font-size:11px}.board{justify-content:flex-start}.game-actions .btn{padding:9px 7px;font-size:11px}.hand{justify-content:flex-start}}
