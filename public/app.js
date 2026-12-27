@@ -104,13 +104,10 @@ function renderSeats(room){
 function renderGame(room){
  const g=room.game;if(!g)return;
  $('scoreA').textContent=g.scores[0];$('scoreB').textContent=g.scores[1];
- const seatEls=[1,2,3].map(s=>$('seat'+s));
- const rel=[1,2,3].map(offset=>(mySeat+offset)%4);
- const areas=['left','top','right'];
- rel.forEach((seat,i)=>{
-  const el=$('seat'+seat);if(!el)return;
-  const p=room.players[seat];const count=g.handCounts[seat]||0;
-  el.style.gridArea=areas[i];
+ const slots=[{el:$('seat1'),area:'left'},{el:$('seat2'),area:'top'},{el:$('seat3'),area:'right'}];
+ slots.forEach((slot,i)=>{
+  const seat=(mySeat+i+1)%4,el=slot.el,p=room.players[seat],count=g.handCounts[seat]||0;
+  el.style.gridArea=slot.area;
   el.innerHTML=`${esc(p?.name||'لاعب '+(seat+1))}<small>${count} قطع · ${g.current===seat?'دوره الآن':''}</small><div class="opponent-tiles" aria-label="أحجار مخفية">${Array.from({length:Math.min(count,12)},()=>'<i class="hidden-tile"></i>').join('')}</div>${p&&!p.connected?'<small>انقطع الاتصال</small>':''}`;
   el.classList.toggle('active',g.current===seat);
  });
