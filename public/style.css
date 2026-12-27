@@ -50,3 +50,80 @@
  .opponent-row .opponent{padding:6px 1px}
  .hidden-tile{width:6px;height:14px}
 }
+
+
+/* Landscape tabletop presentation, illustrated controls and domino pips */
+.rotate-notice{display:none}
+body.in-game .rotate-notice{display:none}
+@media (orientation:portrait){
+ body.in-game .rotate-notice{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 30%,#194b85,#07172f 70%);text-align:center}
+ .rotate-card{width:min(100%,360px);padding:30px 22px;border:1px solid #3c6da8;border-radius:28px;background:linear-gradient(150deg,#12396a,#0a2042);box-shadow:0 25px 80px #0009}
+ .rotate-phone{font-size:54px;color:#b8d8ff;transform:rotate(90deg);margin-bottom:12px}
+ .rotate-card h2{margin:8px 0;color:#fff}.rotate-card p{color:#b9cde7;font-size:13px;margin-bottom:20px}
+}
+@media (orientation:landscape){
+ body.in-game{background:radial-gradient(ellipse at 50% 0%,#173f73,#06152c 78%);overflow:hidden}
+ body.in-game .app-shell{max-width:none;height:100dvh;padding:7px 12px 9px;display:flex;flex-direction:column}
+ body.in-game .topbar{height:34px;min-height:34px;margin:0 0 6px;border:0}
+ body.in-game .brand-mark{width:28px;height:28px;font-size:18px}
+ body.in-game .brand b{font-size:14px}
+ body.in-game .brand small{font-size:8px}
+ body.in-game main{min-height:0;flex:1}
+ body.in-game .game-layout{height:calc(100dvh - 48px);min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 230px;grid-template-rows:48px minmax(0,1fr) 94px;grid-template-areas:"top top" "table chat" "hand chat";gap:7px}
+ body.in-game .game-top{grid-area:top;padding:5px 12px;border-radius:13px}
+ body.in-game .game-top>div:first-child strong{font-size:14px}
+ body.in-game .scoreboard{gap:12px}
+ body.in-game .scoreboard b{font-size:18px}
+ body.in-game .table-wrap{grid-area:table;min-height:0;height:100%;padding:8px;grid-template-columns:66px minmax(0,1fr) 66px;grid-template-rows:52px minmax(0,1fr);gap:4px;border-width:5px;border-radius:22px}
+ body.in-game .opponent{padding:5px 4px;font-size:11px;border-radius:12px;min-width:0}
+ body.in-game .opponent-top{min-width:135px}
+ body.in-game .opponent-row .opponent{font-size:10px}
+ body.in-game .table-center{padding:2px 6px;overflow:hidden}
+ body.in-game .team-pill{font-size:9px;padding:3px 10px}
+ body.in-game .board{width:100%;max-width:100%;min-height:0;height:100%;margin:4px auto;display:flex;flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:2px;overflow-x:auto;overflow-y:hidden;direction:ltr;padding:8px 4px;scrollbar-width:thin}
+ body.in-game .domino.board-tile{width:56px;height:34px;flex:0 0 56px;border-radius:6px}
+ body.in-game .domino.board-tile .pip{width:50%;height:100%;font-size:0}
+ body.in-game .domino.board-tile.double{width:34px;height:58px;flex-basis:34px;flex-direction:column}
+ body.in-game .domino.board-tile.double:after{left:3px;right:3px;top:50%;bottom:auto;width:auto;height:1px}
+ body.in-game .ends{font-size:9px;gap:14px}
+ body.in-game .turn-text{font-size:10px;margin-top:3px}
+ body.in-game .game-bottom{grid-area:hand;padding:5px 10px;border-radius:13px;display:flex;align-items:center;gap:10px;overflow:hidden}
+ body.in-game .hand-head{display:flex;flex-direction:column;min-width:80px;margin:0;font-size:11px}
+ body.in-game .hand-head span{font-size:9px}
+ body.in-game .hand{flex:1;min-width:0;min-height:0;padding:2px;justify-content:flex-start;gap:6px;overflow-x:auto}
+ body.in-game .hand .domino{width:52px;height:31px}
+ body.in-game .game-actions{width:150px;flex-direction:column;gap:4px}
+ body.in-game .game-actions .btn{padding:5px;font-size:10px}
+ body.in-game .chat-panel{grid-area:chat;min-height:0;max-height:none;height:100%;border-radius:14px}
+ body.in-game .chat-head{padding:8px 10px;font-size:12px}
+ body.in-game .voice-box{padding:8px;margin:6px;border-radius:11px}
+ body.in-game .voice-head b{font-size:11px}
+ body.in-game .voice-head small,.voice-live{font-size:9px}
+ body.in-game .voice-actions{margin-top:5px;gap:4px}
+ body.in-game .voice-actions .btn{min-width:0;padding:6px 4px;font-size:9px}
+ body.in-game .voice-peers{font-size:9px;margin-top:4px}
+ body.in-game .chat-messages{padding:7px;gap:5px}
+ body.in-game .chat-message{font-size:10px;padding:5px 7px}
+ body.in-game .chat-form{padding:6px;gap:5px}
+ body.in-game .chat-form input{font-size:10px;padding:7px}
+ body.in-game .chat-form button{font-size:10px;padding:6px 8px}
+}
+.pip{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:50%;height:100%;padding:3px;gap:1px;align-items:center;justify-items:center}
+.pip .dot{width:5px;height:5px;border-radius:50%;background:#172333;display:block}
+.pip .d1{grid-area:1/1}.pip .d2{grid-area:1/3}.pip .d3{grid-area:2/1}.pip .d4{grid-area:2/3}.pip .d5{grid-area:2/2}.pip .d6{grid-area:3/1}.pip .d7{grid-area:3/3}.pip .d8{grid-area:1/2}.pip .d9{grid-area:3/2}
+.domino:after{z-index:1}
+.domino.double{flex-direction:column}
+.domino.double:after{top:50%;bottom:auto;left:3px;right:3px;width:auto;height:1px}
+.board{direction:ltr}
+.opponent{background:linear-gradient(145deg,#102f58ed,#081d39ed);border:1px solid #4c82c1;box-shadow:0 5px 14px #0003}
+.opponent.active{border-color:#c5e86c;box-shadow:0 0 0 2px #c5e86c35,0 0 18px #c5e86c22}
+.game-top,.game-bottom,.chat-panel{background:linear-gradient(145deg,#102d53,#0b2140);border-color:#294e7e}
+.btn{box-shadow:0 3px 0 #0002}
+.voice-actions .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.choice-backdrop{position:fixed;inset:0;z-index:1100;background:#020a18c9;display:grid;place-items:center;padding:20px;backdrop-filter:blur(7px)}
+.choice-card{width:min(100%,380px);padding:25px 22px;border:1px solid #5484bf;border-radius:24px;background:linear-gradient(145deg,#173e70,#0a2143);box-shadow:0 25px 70px #0009;text-align:center;color:#fff}
+.choice-icon{width:54px;height:54px;margin:auto;border-radius:18px;background:#c5e86c;color:#12233b;display:grid;place-items:center;font-size:30px}
+.choice-card h3{margin:12px 0 4px}.choice-card p{color:#b9cde7;font-size:13px}
+.choice-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}
+.choice-cancel{margin-top:12px;background:transparent;border:0;color:#c5d8f0;font:inherit;padding:8px 20px}
+@media(max-height:430px) and (orientation:landscape){body.in-game .game-layout{grid-template-rows:42px minmax(0,1fr) 80px}body.in-game .table-wrap{grid-template-rows:42px minmax(0,1fr)}}
