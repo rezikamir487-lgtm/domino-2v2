@@ -37,7 +37,7 @@ socket.on('room:update',room=>{
   renderSeats(room); const count=room.players.filter(Boolean).length;
   $('startBtn').disabled=mySeat!==room.hostSeat||room.players.filter(p=>p?.connected).length!==4; $('startBtn').textContent=`ابدأ المباراة (${count}/4)`;
   $('lobbyHint').textContent=count===4?'اكتمل الفريقان. يمكن لمنشئ الغرفة بدء المباراة.':'شارك الرمز مع ثلاثة أصدقاء للبدء.';
- } else {show('game');requestLandscape();renderGame(room);}
+ } else {show('game');renderGame(room);}
 });
 socket.on('app:error',toast);
 socket.on('chat:message',m=>{chatMine.push(m);renderChat();});
