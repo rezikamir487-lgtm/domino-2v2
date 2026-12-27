@@ -5,3 +5,48 @@
 
 /* Private WebRTC voice chat */
 .voice-box{margin:14px 0;padding:13px;border:1px solid var(--line,#29433c);border-radius:16px;background:rgba(24,48,41,.55)}.voice-head,.voice-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}.voice-head small{display:block;color:var(--muted,#9aada5);font-size:11px;margin-top:3px}.voice-live{font-size:11px;color:#a9df9b;background:rgba(70,150,80,.13);padding:5px 8px;border-radius:20px;white-space:nowrap}.voice-actions{margin-top:10px;flex-wrap:wrap}.voice-actions .btn{flex:1;min-width:130px;font-size:12px;padding:9px}.voice-peers{font-size:11px;color:var(--muted,#9aada5);margin-top:9px}.voice-peer{display:inline-flex;margin:3px 5px 0 0;padding:4px 8px;border-radius:20px;background:rgba(255,255,255,.06)}.remote-audios{display:none}.voice-box .btn.active{background:#8cbd78;color:#102017;border-color:#8cbd78}
+
+
+/* Flat overhead 2D square table layout */
+.game-layout{grid-template-columns:minmax(0,1fr) 270px;align-items:stretch}
+.table-wrap{
+  display:grid;grid-template-columns:78px minmax(0,1fr) 78px;
+  grid-template-rows:64px minmax(220px,1fr) 64px;
+  grid-template-areas:"top top top" "left center right" "left center right";
+  gap:8px;min-height:570px;padding:18px;
+  background:#0d397c;border:5px solid #75a9f2;border-radius:22px;
+  box-shadow:inset 0 0 0 2px #b7d5ff,0 14px 34px #0003;
+}
+.table-wrap:before{inset:8px;border:1px solid #ffffff22;border-radius:13px}
+.opponent-top{grid-area:top;align-self:center;justify-self:center;min-width:150px}
+.opponent-row{display:contents}
+.opponent-row .opponent{align-self:center;justify-self:center;min-width:0;width:100%;padding:8px 3px}
+.opponent-row #seat1{grid-area:left}
+.opponent-row #seat3{grid-area:right}
+.table-center{grid-area:center;align-self:stretch;display:flex;flex-direction:column;justify-content:center;min-width:0;padding:10px}
+.team-pill{background:#092c61;border-color:#9dc5ff;color:#eaf3ff}
+.board{width:100%;max-width:100%;min-height:120px;align-content:center;gap:5px}
+.domino{border-radius:5px;box-shadow:0 2px 0 #b7b7b7}
+.domino.board-tile{width:48px;height:29px}
+.opponent-tiles{display:flex;justify-content:center;gap:2px;margin-top:7px;flex-wrap:wrap}
+.hidden-tile{width:9px;height:19px;border-radius:3px;border:1px solid #c5ddff;background:repeating-linear-gradient(135deg,#2f70c2 0 3px,#4d8bdd 3px 5px);display:inline-block}
+.hand-head b:after{content:' · أحجارك فقط';font-weight:400;color:var(--muted);font-size:11px}
+.game-bottom{background:#112d56;border-color:#315b91}
+.hand{justify-content:center}
+.game-actions .btn{border-radius:10px}
+.voice-box{background:#102d53;border-color:#315b91}
+@media(max-width:800px){
+ .game-layout{grid-template-columns:1fr}
+ .table-wrap{min-height:470px;grid-template-columns:54px minmax(0,1fr) 54px;grid-template-rows:58px minmax(190px,1fr);padding:10px;gap:4px}
+ .opponent{font-size:11px}
+ .opponent-row .opponent{font-size:10px}
+ .hidden-tile{width:7px;height:16px}
+ .table-center{padding:4px}
+ .board{gap:3px}
+ .domino.board-tile{width:42px;height:26px}
+}
+@media(max-width:390px){
+ .table-wrap{grid-template-columns:44px minmax(0,1fr) 44px;min-height:420px}
+ .opponent-row .opponent{padding:6px 1px}
+ .hidden-tile{width:6px;height:14px}
+}
