@@ -144,3 +144,5 @@ body.in-game .rotate-notice{display:none}
  body.in-game .opponent-row .seat-avatar{width:23px;height:23px;flex-basis:23px}
  body.in-game .opponent-tiles{margin-top:2px}
 }
+
+@media (orientation:landscape){body.in-game .domino.board-tile.double .pip{width:100%;height:50%;padding:3px 5px}}
