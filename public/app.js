@@ -13,7 +13,7 @@ function closeVoicePeer(seat){peerConnections.get(seat)?.close();peerConnections
 function show(id){screens.forEach(s=>$(s).classList.toggle('hidden',s!==id));document.body.classList.toggle('in-game',id==='game');}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function pipHTML(n){const spots={0:[],1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9],7:[1,3,4,5,6,7,9],8:[1,2,3,4,6,7,8,9],9:[1,2,3,4,5,6,7,8,9]};return '<span class="pip">'+(spots[n]||[]).map(p=>'<i class="dot d'+p+'"></i>').join('')+'</span>';}
+function pipHTML(n){const spots={0:[],1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9],7:[1,3,4,5,6,7,9],8:[1,2,3,4,6,7,8,9],9:[1,2,3,4,5,6,7,8,9]};const many=n>9;return '<span class="pip'+(many?' many':'')+'">'+(many?Array.from({length:n},(_,i)=>'<i class="dot"></i>').join(''):(spots[n]||[]).map(p=>'<i class="dot d'+p+'"></i>').join(''))+'</span>';}
 function dominoHTML(tile, cls='', selectable=false){return `<div class="domino ${cls}" ${selectable?`data-tile="${tile.id}"`:''}>${pipHTML(tile.a)}${pipHTML(tile.b)}</div>`;}
 async function requestLandscape(){try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();if(screen.orientation?.lock)await screen.orientation.lock('landscape');}catch(e){toast('أدر الهاتف أفقياً؛ قد لا يسمح المتصفح بقفل الاتجاه.');}}
 function showSidePicker(tileId){document.getElementById('sidePicker')?.remove();const box=document.createElement('div');box.id='sidePicker';box.className='choice-backdrop';box.innerHTML='<div class="choice-card" dir="rtl"><div class="choice-icon">↔</div><h3>أين تريد وضع القطعة؟</h3><p>القطعة تناسب طرفي السلسلة.</p><div class="choice-actions"><button class="btn primary" data-side="right">الطرف الأيمن ←</button><button class="btn secondary" data-side="left">→ الطرف الأيسر</button></div><button class="choice-cancel">إلغاء</button></div>';
@@ -112,7 +112,7 @@ function renderGame(room){
  slots.forEach((slot,i)=>{
   const seat=(mySeat+i+1)%4,el=slot.el,p=room.players[seat],count=g.handCounts[seat]||0;
   el.style.gridArea=slot.area;
-  el.innerHTML=`${esc(p?.name||'لاعب '+(seat+1))}<small>${count} قطع · ${g.current===seat?'دوره الآن':''}</small><div class="opponent-tiles" aria-label="أحجار مخفية">${Array.from({length:Math.min(count,12)},()=>'<i class="hidden-tile"></i>').join('')}</div>${p&&!p.connected?'<small>انقطع الاتصال</small>':''}`;
+  el.innerHTML=`<span class="seat-avatar">♟</span><span class="seat-info"><b>${esc(p?.name||'لاعب '+(seat+1))}</b><small>${count} قطع · ${g.current===seat?'دوره الآن':''}</small><span class="opponent-tiles" aria-label="أحجار مخفية">${Array.from({length:Math.min(count,12)},()=>'<i class="hidden-tile"></i>').join('')}</span></span>${p&&!p.connected?'<small>انقطع الاتصال</small>':''}`;
   el.classList.toggle('active',g.current===seat);
  });
  $('hand-head-name')?.remove();
