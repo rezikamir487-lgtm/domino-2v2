@@ -10,7 +10,8 @@ function readSession(store){try{return JSON.parse(window[store].getItem(SESSION_
 function writeSession(s){for(const store of ['sessionStorage','localStorage']){try{s?window[store].setItem(SESSION_KEY,JSON.stringify(s)):window[store].removeItem(SESSION_KEY);}catch{}}}
 function savedSession(){return readSession('sessionStorage')||readSession('localStorage');}
 function closeVoicePeer(seat){peerConnections.get(seat)?.close();peerConnections.delete(seat);$('remote-audio-'+seat)?.remove();}
-function show(id){screens.forEach(s=>$(s).classList.toggle('hidden',s!==id));document.body.classList.toggle('in-game',id==='game');}
+function updateGameOrientation(){document.body.classList.toggle('landscape-emulated',document.body.classList.contains('in-game')&&matchMedia('(orientation: portrait)').matches);}
+function show(id){screens.forEach(s=>$(s).classList.toggle('hidden',s!==id));document.body.classList.toggle('in-game',id==='game');updateGameOrientation();}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function pipHTML(n){const spots={0:[],1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9],7:[1,3,4,5,6,7,9],8:[1,2,3,4,6,7,8,9],9:[1,2,3,4,5,6,7,8,9]};const many=n>9;return '<span class="pip'+(many?' many':'')+'">'+(many?Array.from({length:n},(_,i)=>'<i class="dot"></i>').join(''):(spots[n]||[]).map(p=>'<i class="dot d'+p+'"></i>').join(''))+'</span>';}
@@ -136,7 +137,9 @@ $('createBtn').onclick=()=>{myName=($('playerName').value||'لاعب').trim().sl
 $('joinBtn').onclick=()=>{myName=($('playerName').value||'لاعب').trim().slice(0,18);const code=$('roomCode').value.trim().toUpperCase(),s=savedSession();socket.emit('room:join',{name:myName,code,token:s?.code===code?s.token:undefined});};
 $('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText(roomCode);toast('تم نسخ رمز الغرفة');}catch{toast('رمز الغرفة: '+roomCode);}};
 $('startBtn').onclick=()=>{requestLandscape();socket.emit('game:start');};
-$('rotateBtn').onclick=requestLandscape;
+$('rotateBtn')?.addEventListener('click',requestLandscape);
+window.addEventListener('resize',updateGameOrientation);
+window.addEventListener('orientationchange',updateGameOrientation);
 $('maxPip').onchange=$('handSize').onchange=$('targetScore').onchange=$('allowDraw').onchange=()=>socket.emit('room:rules',{maxPip:$('maxPip').value,handSize:$('handSize').value,targetScore:$('targetScore').value,allowDraw:$('allowDraw').value});
 $('hand').onclick=e=>{const el=e.target.closest('[data-tile]');if(!el||!state||state.game.current!==mySeat)return;selectedTile=el.dataset.tile;const tile=(state.game.hands[mySeat]||[]).find(t=>t.id===selectedTile);if(!tile)return;
  if(!state.game.ends){socket.emit('game:play',{tileId:selectedTile,side:'right'});selectedTile=null;return;}
