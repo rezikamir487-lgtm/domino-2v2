@@ -712,4 +712,5 @@ body.in-game .empty-board{
 @media(max-width:420px){
  body.in-game .board{width:min(100%,390px)!important}
 }
-\nbody.in-game .board-cell.reverse .domino.board-tile .domino-art{transform:rotate(180deg)!important}\n
+
+body.in-game .board-cell.reverse .domino.board-tile .domino-art{transform:rotate(180deg)!important}\n
