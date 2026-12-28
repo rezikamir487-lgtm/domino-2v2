@@ -402,3 +402,29 @@ body.in-game .voice-box{display:none!important}
  body.in-game .opponent-row #seat3{right:-6px!important}
  body.in-game .hidden-tile{width:8px!important;height:18px!important}
 }
+
+/* Domino rendering: fixed SVG coordinate plane and strict clipping */
+.domino{position:relative;display:block;flex:0 0 auto;overflow:hidden;padding:0;background:#f4ecd9;border:1px solid #a99b80;border-radius:5px;box-shadow:0 2px 0 #8c806b}
+.domino-art{display:block;width:100%;height:100%;overflow:hidden;pointer-events:none}
+.domino:after{display:none!important}
+.domino .pip,.domino .dot{display:none!important}
+.domino.board-tile{width:54px;height:29px;flex:0 0 54px}
+.hand .domino{width:46px;height:27px;flex:0 0 46px}
+.hand{justify-content:flex-start!important;gap:6px!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:thin;white-space:nowrap}
+.domino.invalid-tile{opacity:.78!important;filter:none!important}
+.domino.valid-tile{outline:2px solid #72d58a;outline-offset:1px}
+.domino.double{width:34px!important;height:54px!important;flex-basis:34px!important}
+.domino.double .domino-art{width:54px;height:34px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg)}
+/* Side seats become readable compact badges, never miniature tile strips */
+body.in-game .opponent-row .opponent{width:84px!important;min-height:78px!important;padding:7px 4px!important;gap:3px!important;overflow:hidden!important}
+body.in-game .opponent .seat-avatar{width:27px!important;height:27px!important;flex:0 0 27px!important;margin:0 auto!important;font-size:15px!important}
+body.in-game .opponent .seat-info{min-width:0;width:100%;text-align:center}
+body.in-game .opponent .seat-info b{max-width:100%;font-size:10px!important}
+body.in-game .opponent .seat-info small{font-size:9px!important}
+body.in-game .opponent-tiles{display:none!important}
+@media(max-width:600px){body.in-game .opponent-row .opponent{width:68px!important;min-height:68px!important;padding:5px 2px!important}body.in-game .opponent .seat-info b{font-size:9px!important}}
+/* Offline play: reserve vertical space for the hand and action bar */
+body.in-game.offline-game .chat-panel{display:none!important}
+body.in-game.offline-game .game-bottom{margin-bottom:env(safe-area-inset-bottom,0)!important}
+.game-actions .btn:disabled,.game-actions .btn.empty-stock{opacity:.42!important;filter:grayscale(.35)}
+@media(max-width:600px){body.in-game .hand{justify-content:flex-start!important;padding-inline:5px!important}body.in-game .game-bottom{width:100%!important}}
