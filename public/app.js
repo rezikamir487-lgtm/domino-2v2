@@ -147,34 +147,29 @@ function renderSeats(room){
  const seatHTML=(p,i)=>p?`<div class="seat ${p.connected?'':'offline'}"><div class="avatar">${i+1}</div><div><div class="seat-name">${esc(p.name)} ${i===mySeat?'(أنت)':''}</div><small>${p.connected?'متصل':'غير متصل'} · المقعد ${i+1}</small></div></div>`:`<div class="seat"><div class="avatar">＋</div><div><div class="seat-name">بانتظار لاعب</div><small>المقعد ${i+1}</small></div></div>`;
  $('teamA').innerHTML=seatHTML(room.players[0],0)+seatHTML(room.players[2],2);$('teamB').innerHTML=seatHTML(room.players[1],1)+seatHTML(room.players[3],3);
 }
-function boardPathPositions(count=28){
- // Build a continuous centerline made of equal-length domino segments.
- // Each segment ends exactly where the next segment begins.
- const nodes=[{x:0,y:0}];
- let row=0,dir=1;
- while(nodes.length<=count){
-  const current=nodes[nodes.length-1];
-  for(let step=0;step<6&&nodes.length<=count;step++){
-   const p=nodes[nodes.length-1];
-   nodes.push({x:p.x+dir,y:p.y});
+function boardBranch(count,startY,stepY,stepX){
+ const out=[];let x=4,y=startY,dy=stepY;
+ for(let i=0;i<count;i++){
+  let nx=x,ny=y+dy;
+  if(ny<0||ny>4){
+   nx=x+stepX;ny=y;dy=-dy;
   }
-  if(nodes.length>count)break;
-  const p=nodes[nodes.length-1];
-  nodes.push({x:p.x,y:p.y+1});
-  row++;dir*=-1;
+  if(nx<0||nx>8)break;
+  out.push({x1:x,y1:y,x2:nx,y2:ny,vertical:x===nx});
+  x=nx;y=ny;
  }
- return nodes.slice(0,count+1).slice(1).map((end,i)=>({
-  x1:nodes[i].x,y1:nodes[i].y,x2:end.x,y2:end.y,
-  vertical:nodes[i].x===end.x
- }));
+ return out;
 }
-function renderBoardChain(tiles){
- const segments=boardPathPositions(tiles.length);
+function renderBoardChain(tiles,anchorId){
+ const anchor=Math.max(0,tiles.findIndex(t=>t.id===anchorId));
+ const up=boardBranch(anchor,1,-1,-1).reverse();
+ const down=boardBranch(tiles.length-anchor-1,2,1,1);
+ const segments=[...up,{x1:4,y1:1,x2:4,y2:2,vertical:true},...down];
  return tiles.map((t,i)=>{
-  const p=segments[i];
-  const left=((p.x1+p.x2)/2/6)*100;
+  const p=segments[i]||segments[segments.length-1];
+  const left=((p.x1+p.x2)/2/8)*100;
   const top=((p.y1+p.y2)/2/4)*100;
-  const reverse=p.x2<p.x1;
+  const reverse=p.x2<p.x1||p.y2<p.y1;
   const cls='board-tile'+(t.a===t.b?' double':'')+(p.vertical?' vertical':'')+(reverse?' reverse':'');
   return '<div class="board-cell '+(p.vertical?'vertical':'horizontal')+'" style="left:'+left+'%;top:'+top+'%">'+dominoHTML({a:t.left,b:t.right},cls)+'</div>';
  }).join('');
@@ -190,7 +185,7 @@ function renderGame(room){
  });
  const handTitle=document.querySelector('.hand-head b');
  if(handTitle)handTitle.textContent=(room.players[mySeat]?.name||'أنت')+' · أحجارك';
- $('board').innerHTML=g.board.length?renderBoardChain(g.board):'<span class="empty-board">ابدأ الجولة بحجر 6-6</span>';
+ $('board').innerHTML=g.board.length?renderBoardChain(g.board,g.anchorTileId):'<span class="empty-board">ابدأ الجولة بحجر 6-6</span>';
  $('leftTarget').classList.remove('available');$('rightTarget').classList.remove('available');$('board').classList.remove('choosing-side');
  const mine=g.hands[mySeat]||[];
  $('hand').innerHTML=mine.map(t=>dominoHTML(t,selectedTile===t.id?'selected':'',true)).join('');
@@ -239,7 +234,7 @@ function startOfflinePractice(winningTeam=null,preserve=false){
  if(winningTeam===0||winningTeam===1)start=[winningTeam,winningTeam+2][Math.floor(Math.random()*2)];
  else start=hands.findIndex(h=>h.some(t=>t.a===6&&t.b===6));
  const board=[];let ends=null;
- state={code:'OFFLINE',yourSeat:0,hostSeat:0,status:'playing',rules:{maxPip:6,handSize:7,targetScore:100,allowDraw:false},players:[{name:myName,connected:true},{name:'لاعب آلي 1',connected:true},{name:'لاعب آلي 2',connected:true},{name:'لاعب آلي 3',connected:true}],game:{hands,handCounts:hands.map(h=>h.length),board,current:start,ends,scores:previous?[...previous.scores]:[0,0],boneyard:[],boneyardCount:0,passes:0,lastAction:preserve?'الفريق الفائز يبدأ الجولة بحجر من اختياره':'الجولة الأولى تبدأ بحجر 6-6',round:previous?previous.round+1:1}};
+ state={code:'OFFLINE',yourSeat:0,hostSeat:0,status:'playing',rules:{maxPip:6,handSize:7,targetScore:100,allowDraw:false},players:[{name:myName,connected:true},{name:'لاعب آلي 1',connected:true},{name:'لاعب آلي 2',connected:true},{name:'لاعب آلي 3',connected:true}],game:{hands,handCounts:hands.map(h=>h.length),board,anchorTileId:null,current:start,ends,scores:previous?[...previous.scores]:[0,0],boneyard:[],boneyardCount:0,passes:0,lastAction:preserve?'الفريق الفائز يبدأ الجولة بحجر من اختياره':'الجولة الأولى تبدأ بحجر 6-6',round:previous?previous.round+1:1}};
  chatMine=[];$('connectionText').textContent='وضع أوفلاين';$('connectionDot').parentElement.classList.remove('online');
  $('chatMessages').innerHTML='<div class="chat-empty">الدردشة غير متاحة في وضع الأوفلاين</div>';$('chatInput').disabled=true;$('chatForm').querySelector('button').disabled=true;
  $('micBtn').disabled=true;$('speakerBtn').disabled=true;$('chatToggle').disabled=true;$('voiceStatus').textContent='الصوت غير متاح دون إنترنت';$('chatPanel').classList.add('hidden');
@@ -248,7 +243,7 @@ function startOfflinePractice(winningTeam=null,preserve=false){
 function localMove(seat,tileId,side){
  const g=state.game,hand=g.hands[seat],idx=hand.findIndex(t=>t.id===String(tileId));if(idx<0)return false;
  if(seat===0)localHistory.push(JSON.stringify(state));const tile=hand[idx];let placed;
- if(!g.ends){placed={...tile,left:tile.a,right:tile.b};g.board.push(placed);g.ends={left:tile.a,right:tile.b};}
+ if(!g.ends){placed={...tile,left:tile.a,right:tile.b};g.board.push(placed);g.anchorTileId=placed.id;g.ends={left:tile.a,right:tile.b};}
  else if(side==='left'){if(tile.a===g.ends.left)placed={...tile,left:tile.b,right:tile.a};else if(tile.b===g.ends.left)placed={...tile,left:tile.a,right:tile.b};else return false;g.board.unshift(placed);g.ends.left=placed.left;}
  else {if(tile.a===g.ends.right)placed={...tile,left:tile.a,right:tile.b};else if(tile.b===g.ends.right)placed={...tile,left:tile.b,right:tile.a};else return false;g.board.push(placed);g.ends.right=placed.right;}
  hand.splice(idx,1);g.handCounts=g.hands.map(h=>h.length);g.passes=0;g.lastAction=state.players[seat].name+' لعب قطعة';
