@@ -174,7 +174,8 @@ function renderBoardChain(tiles){
   const p=segments[i];
   const left=((p.x1+p.x2)/2/6)*100;
   const top=((p.y1+p.y2)/2/4)*100;
-  const cls='board-tile'+(t.a===t.b?' double':'')+(p.vertical?' vertical':'');
+  const reverse=p.x2<p.x1;
+  const cls='board-tile'+(t.a===t.b?' double':'')+(p.vertical?' vertical':'')+(reverse?' reverse':'');
   return '<div class="board-cell '+(p.vertical?'vertical':'horizontal')+'" style="left:'+left+'%;top:'+top+'%">'+dominoHTML({a:t.left,b:t.right},cls)+'</div>';
  }).join('');
 }
