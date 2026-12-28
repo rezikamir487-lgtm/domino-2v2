@@ -14,8 +14,8 @@ function updateGameOrientation(){document.body.classList.remove('landscape-emula
 function show(id){screens.forEach(s=>$(s).classList.toggle('hidden',s!==id));document.body.classList.toggle('in-game',id==='game');updateGameOrientation();}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function pipHTML(n){const spots={0:[],1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9],7:[1,3,4,5,6,7,9],8:[1,2,3,4,6,7,8,9],9:[1,2,3,4,5,6,7,8,9]};const many=n>9;return '<span class="pip'+(many?' many':'')+'">'+(many?Array.from({length:n},(_,i)=>'<i class="dot"></i>').join(''):(spots[n]||[]).map(p=>'<i class="dot d'+p+'"></i>').join(''))+'</span>';}
-function dominoHTML(tile, cls='', selectable=false){return `<div class="domino ${cls}" ${selectable?`data-tile="${tile.id}" draggable="true"`:''}>${pipHTML(tile.a)}${pipHTML(tile.b)}</div>`;}
+function pipHTML(n,offset){const spots={0:[],1:[{x:30,y:30}],2:[{x:12,y:12},{x:48,y:48}],3:[{x:12,y:12},{x:30,y:30},{x:48,y:48}],4:[{x:12,y:12},{x:48,y:12},{x:12,y:48},{x:48,y:48}],5:[{x:12,y:12},{x:48,y:12},{x:30,y:30},{x:12,y:48},{x:48,y:48}],6:[{x:12,y:10},{x:48,y:10},{x:12,y:30},{x:48,y:30},{x:12,y:50},{x:48,y:50}]};const pts=spots[n]||[];return pts.map(p=>'<circle cx="'+(offset+p.x)+'" cy="'+p.y+'" r="4.2"/>').join('');}
+function dominoHTML(tile, cls='', selectable=false){const id='tile-'+String(tile.id??'board').replace(/[^a-zA-Z0-9_-]/g,'');return `<div class="domino ${cls}" ${selectable?`data-tile="${tile.id}" draggable="true"`:''}><svg class="domino-art" viewBox="0 0 120 60" role="img" aria-label="${tile.a} إلى ${tile.b}"><defs><clipPath id="${id}"><rect x="1" y="1" width="118" height="58" rx="5"/></clipPath></defs><g clip-path="url(#${id})"><rect x="1" y="1" width="118" height="58" rx="5" fill="#f4ecd9"/><g fill="#172333">${pipHTML(tile.a,0)}${pipHTML(tile.b,60)}</g><path d="M60 2V58" stroke="#9d927e" stroke-width="2"/></g><rect x="1" y="1" width="118" height="58" rx="5" fill="none" stroke="#a99b80" stroke-width="2"/></svg></div>`;}
 function requestLandscape(){document.body.classList.remove('landscape-emulated');}
 
 function showLocalSidePicker(tileId){
@@ -132,7 +132,7 @@ function renderGame(room){
  const mine=g.hands[mySeat]||[];$('hand').innerHTML=mine.map(t=>dominoHTML(t,selectedTile===t.id?'selected':'',true)).join('');$('handCount').textContent=`${mine.length} قطع`;
  $('turnText').textContent='';$('turnPill').textContent=room.status==='finished'?`انتهت المباراة · الفريق ${g.winner+1}`:room.status==='round-over'?'انتهت الجولة':`${room.players[g.current]?.name||'اللاعب'} · ${g.handCounts[g.current]||0} قطع`;
  $('teamPill').textContent='الفريق 1: المقعدان 1 و3 · الفريق 2: المقعدان 2 و4';
- $('boneyardCount').textContent=String(g.boneyardCount??g.boneyard?.length??0);$('drawBtn').disabled=room.status!=='playing'||g.current!==mySeat||!room.rules.allowDraw||!g.boneyardCount||!!(mine.length&&g.ends&&mine.some(t=>t.a===g.ends.left||t.b===g.ends.left||t.a===g.ends.right||t.b===g.ends.right));
+ $('boneyardCount').textContent=String(g.boneyardCount??g.boneyard?.length??0);$('drawBtn').classList.toggle('empty-stock',(g.boneyardCount??g.boneyard?.length??0)===0);$('drawBtn').title=(g.boneyardCount??g.boneyard?.length??0)===0?'المخزون فارغ':'سحب حجر';$('drawBtn').disabled=room.status!=='playing'||g.current!==mySeat||!room.rules.allowDraw||!g.boneyardCount||!!(mine.length&&g.ends&&mine.some(t=>t.a===g.ends.left||t.b===g.ends.left||t.a===g.ends.right||t.b===g.ends.right));
  const canPlay=g.ends?mine.some(t=>[t.a,t.b].some(n=>n===g.ends.left||n===g.ends.right)):mine.length>0;
  $('passBtn').disabled=room.status!=='playing'||g.current!==mySeat||canPlay||(room.rules.allowDraw&&g.boneyardCount>0);$('hand').querySelectorAll('[data-tile]').forEach(el=>{const t=mine.find(x=>x.id===el.dataset.tile);const valid=!g.ends||t&&(t.a===g.ends.left||t.b===g.ends.left||t.a===g.ends.right||t.b===g.ends.right);el.classList.toggle('valid-tile',valid&&g.current===mySeat);el.classList.toggle('invalid-tile',!valid);});
  if(room.status==='round-over'||room.status==='finished'){
@@ -143,7 +143,7 @@ function renderGame(room){
 
 function shuffled(items){for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}return items;}
 function startOfflinePractice(winningTeam=null){
- offlineMode=true;clearTimeout(botTimer);localHistory=[];mySeat=0;myName=($('playerName').value||'لاعب').trim().slice(0,18)||'أنت';roomCode='OFFLINE';
+ offlineMode=true;document.body.classList.add('offline-game');clearTimeout(botTimer);localHistory=[];mySeat=0;myName=($('playerName').value||'لاعب').trim().slice(0,18)||'أنت';roomCode='OFFLINE';
  const pile=shuffled(Array.from({length:28},(_,i)=>{let id=0;for(let a=0;a<=6;a++)for(let b=a;b<=6;b++){if(id++===i)return {id:String(i),a,b};}}));
  const hands=[[],[],[],[]];for(let n=0;n<7;n++)for(let s=0;s<4;s++)hands[s].push(pile.pop());
  let start=0,best=-1;if(winningTeam===0||winningTeam===1)start=[winningTeam,winningTeam+2][Math.floor(Math.random()*2)];else hands.forEach((hand,s)=>hand.forEach(t=>{const v=t.a===t.b?100+t.a:t.a+t.b;if(v>best){best=v;start=s;}}));
