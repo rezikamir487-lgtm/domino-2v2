@@ -147,22 +147,35 @@ function renderSeats(room){
  const seatHTML=(p,i)=>p?`<div class="seat ${p.connected?'':'offline'}"><div class="avatar">${i+1}</div><div><div class="seat-name">${esc(p.name)} ${i===mySeat?'(أنت)':''}</div><small>${p.connected?'متصل':'غير متصل'} · المقعد ${i+1}</small></div></div>`:`<div class="seat"><div class="avatar">＋</div><div><div class="seat-name">بانتظار لاعب</div><small>المقعد ${i+1}</small></div></div>`;
  $('teamA').innerHTML=seatHTML(room.players[0],0)+seatHTML(room.players[2],2);$('teamB').innerHTML=seatHTML(room.players[1],1)+seatHTML(room.players[3],3);
 }
-const BOARD_UP_PATH=[
- {x:5,y:1},{x:5,y:0},{x:4,y:0},{x:3,y:0},{x:2,y:0},{x:1,y:0},{x:0,y:0},
- {x:0,y:1},{x:1,y:1},{x:2,y:1},{x:3,y:1},{x:4,y:1},{x:4,y:2},{x:3,y:2},
- {x:2,y:2},{x:1,y:2},{x:0,y:2}
-];
-const BOARD_DOWN_PATH=[
- {x:5,y:3},{x:5,y:4},{x:5,y:5},{x:6,y:5},{x:7,y:5},{x:8,y:5},{x:9,y:5},
- {x:10,y:5},{x:11,y:5},{x:11,y:4},{x:10,y:4},{x:9,y:4},{x:8,y:4},{x:7,y:4},
- {x:6,y:4},{x:6,y:3},{x:7,y:3},{x:8,y:3},{x:9,y:3},{x:10,y:3},{x:11,y:3}
-];
+function buildBoardBranch(direction){
+ const path=[];
+ if(direction==='up'){
+  path.push({x:6,y:2},{x:6,y:1},{x:6,y:0});
+  for(let y=0;y<7;y++){
+   const from=y===0?5:(y%2===1?0:5);
+   const to=y===0?0:(y%2===1?5:0);
+   const step=from<=to?1:-1;
+   for(let x=from;x!==to+step;x+=step)path.push({x,y});
+  }
+ }else{
+  path.push({x:6,y:4},{x:6,y:5},{x:6,y:6});
+  for(let y=6;y>=0;y--){
+   const from=y===6?7:(y%2===1?12:7);
+   const to=y===6?12:(y%2===1?7:12);
+   const step=from<=to?1:-1;
+   for(let x=from;x!==to+step;x+=step)path.push({x,y});
+  }
+ }
+ return path;
+}
+const BOARD_UP_PATH=buildBoardBranch('up');
+const BOARD_DOWN_PATH=buildBoardBranch('down');
 function renderBoardChain(tiles,anchorId){
  const found=tiles.findIndex(t=>String(t.id)===String(anchorId));
  const anchor=found<0?0:found;
- const center={x:5.5,y:2.5};
+ const center={x:6,y:3};
  return tiles.map((tile,index)=>{
-  let point=center, toward=center;
+  let point=center,toward=center;
   if(index<anchor){
    const distance=anchor-index;
    point=BOARD_UP_PATH[distance-1]||BOARD_UP_PATH[BOARD_UP_PATH.length-1];
@@ -176,8 +189,8 @@ function renderBoardChain(tiles,anchorId){
   let vertical=index===anchor?true:Math.abs(dy)>=Math.abs(dx);
   if(tile.a===tile.b)vertical=!vertical;
   const reverse=(Math.abs(dy)>Math.abs(dx)?dy<0:dx<0);
-  const left=((point.x+0.5)/12)*100;
-  const top=((point.y+0.5)/6)*100;
+  const left=((point.x+0.5)/13)*100;
+  const top=((point.y+0.5)/7)*100;
   const cls='board-tile'+(tile.a===tile.b?' double':'')+(vertical?' vertical':'')+(reverse?' reverse':'');
   return '<div class="board-cell '+(vertical?'vertical':'horizontal')+'" style="left:'+left+'%;top:'+top+'%">'+dominoHTML({a:tile.left,b:tile.right},cls)+'</div>';
  }).join('');
