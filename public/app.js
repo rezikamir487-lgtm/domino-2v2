@@ -161,7 +161,7 @@ function boardBranch(count,startY,stepY,stepX){
  return out;
 }
 function renderBoardChain(tiles,anchorId){
- const anchor=Math.max(0,tiles.findIndex(t=>t.id===anchorId));
+ const anchor=Math.max(0,tiles.findIndex(t=>String(t.id)===String(anchorId)));
  const up=boardBranch(anchor,1,-1,-1).reverse();
  const down=boardBranch(tiles.length-anchor-1,2,1,1);
  const segments=[...up,{x1:4,y1:1,x2:4,y2:2,vertical:true},...down];
