@@ -82,7 +82,7 @@ function startGame(room, preserveScore = false) {
     startSeat = openerSeat;
     lastAction = room.players[openerSeat].name + ' يبدأ بحجر 6-6';
   }
-  room.game = { hands, boneyard: [], board, ends, current: startSeat,
+  room.game = { hands, boneyard: [], board, ends, anchorTileId: null, current: startSeat,
     scores: previousScores, passes: 0, lastAction, round: nextRound };
   room.status = 'playing'; emitRoom(room);
 }
@@ -217,7 +217,7 @@ io.on('connection', socket => {
     if (!g.ends && g.round === 1 && (tile.a !== 6 || tile.b !== 6)) return errorTo(socket, 'الجولة الأولى تبدأ بحجر 6-6 فقط.');
     if (!g.ends) {
       placed = { ...tile, left: tile.a, right: tile.b };
-      g.board.push(placed); g.ends = { left: tile.a, right: tile.b };
+      g.board.push(placed); g.anchorTileId = placed.id; g.ends = { left: tile.a, right: tile.b };
     } else if (side === 'left') {
       if (tile.a === g.ends.left) placed = { ...tile, left: tile.b, right: tile.a };
       else if (tile.b === g.ends.left) placed = { ...tile, left: tile.a, right: tile.b };
