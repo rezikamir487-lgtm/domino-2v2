@@ -150,21 +150,17 @@ function renderSeats(room){
 function buildBoardBranch(direction){
  const path=[];
  if(direction==='up'){
-  path.push({x:6,y:2},{x:6,y:1},{x:6,y:0});
-  for(let y=0;y<7;y++){
-   const from=y===0?5:(y%2===1?0:5);
-   const to=y===0?0:(y%2===1?5:0);
-   const step=from<=to?1:-1;
-   for(let x=from;x!==to+step;x+=step)path.push({x,y});
-  }
+  path.push({x:4,y:5},{x:4,y:4},{x:4,y:3});
+  for(let x=3;x>=0;x--)path.push({x,y:3});
+  for(let x=0;x<=8;x++)path.push({x,y:2});
+  for(let x=8;x>=0;x--)path.push({x,y:1});
+  for(let x=0;x<=8;x++)path.push({x,y:0});
  }else{
-  path.push({x:6,y:4},{x:6,y:5},{x:6,y:6});
-  for(let y=6;y>=0;y--){
-   const from=y===6?7:(y%2===1?12:7);
-   const to=y===6?12:(y%2===1?7:12);
-   const step=from<=to?1:-1;
-   for(let x=from;x!==to+step;x+=step)path.push({x,y});
-  }
+  path.push({x:4,y:7},{x:4,y:8},{x:4,y:9});
+  for(let x=5;x<=8;x++)path.push({x,y:9});
+  for(let x=8;x>=0;x--)path.push({x,y:10});
+  for(let x=0;x<=8;x++)path.push({x,y:11});
+  for(let x=8;x>=0;x--)path.push({x,y:12});
  }
  return path;
 }
@@ -173,7 +169,7 @@ const BOARD_DOWN_PATH=buildBoardBranch('down');
 function renderBoardChain(tiles,anchorId){
  const found=tiles.findIndex(t=>String(t.id)===String(anchorId));
  const anchor=found<0?0:found;
- const center={x:6,y:3};
+ const center={x:4,y:6};
  return tiles.map((tile,index)=>{
   let point=center,toward=center;
   if(index<anchor){
@@ -186,11 +182,11 @@ function renderBoardChain(tiles,anchorId){
    toward=distance===1?center:BOARD_DOWN_PATH[distance-2];
   }
   const dx=toward.x-point.x,dy=toward.y-point.y;
-  let vertical=index===anchor?true:Math.abs(dy)>=Math.abs(dx);
+  let vertical=index===anchor?false:Math.abs(dy)>=Math.abs(dx);
   if(tile.a===tile.b && index!==anchor)vertical=!vertical;
   const reverse=(Math.abs(dy)>Math.abs(dx)?dy<0:dx<0);
-  const left=((point.x+0.5)/13)*100;
-  const top=((point.y+0.5)/7)*100;
+  const left=((point.x+0.5)/9)*100;
+  const top=((point.y+0.5)/13)*100;
   const cls='board-tile'+(tile.a===tile.b?' double':'')+(vertical?' vertical':'')+(reverse?' reverse':'');
   return '<div class="board-cell '+(vertical?'vertical':'horizontal')+'" style="left:'+left+'%;top:'+top+'%">'+dominoHTML({a:tile.left,b:tile.right},cls)+'</div>';
  }).join('');
