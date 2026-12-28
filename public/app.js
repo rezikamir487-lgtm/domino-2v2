@@ -136,12 +136,22 @@ function renderSeats(room){
  $('teamA').innerHTML=seatHTML(room.players[0],0)+seatHTML(room.players[2],2);$('teamB').innerHTML=seatHTML(room.players[1],1)+seatHTML(room.players[3],3);
 }
 function boardPathPositions(){
- const out=[];
- out.push({r:0,c:3},{r:0,c:4},{r:0,c:5},{r:0,c:6});
- for(let c=6;c>=1;c--)out.push({r:1,c});
- for(let c=1;c<=6;c++)out.push({r:2,c});
- for(let c=6;c>=1;c--)out.push({r:3,c});
- for(let c=1;c<=6;c++)out.push({r:4,c});
+ const out=[{r:2,c:2}],seen=new Set(['2,2']);
+ const dirs=[[0,1],[1,0],[0,-1],[-1,0]];
+ let r=2,c=2,step=1,dir=0;
+ while(out.length<36&&step<=7){
+  for(let twice=0;twice<2;twice++){
+   const [dr,dc]=dirs[dir%4];
+   for(let n=0;n<step;n++){
+    r+=dr;c+=dc;
+    if(r>=0&&r<6&&c>=0&&c<6&&!seen.has(r+','+c)){
+     seen.add(r+','+c);out.push({r,c});
+    }
+   }
+   dir++;
+  }
+  step++;
+ }
  return out;
 }
 function renderBoardChain(tiles){
@@ -258,14 +268,14 @@ function runOfflineBots(){
 function renderChat(){const box=$('chatMessages');box.innerHTML=chatMine.map(m=>`<div class="chat-message ${m.seat===mySeat?'mine':''}"><small>${esc(m.name)}</small>${esc(m.text)}</div>`).join('')||'<div class="chat-empty">ابدأ الحديث مع فريقك 👋</div>';box.scrollTop=box.scrollHeight;}
 $('offlineBtn').onclick=startOfflinePractice;
 $('createBtn').onclick=()=>{offlineMode=false;clearTimeout(botTimer);$('chatInput').disabled=false;$('chatForm').querySelector('button').disabled=false;$('micBtn').disabled=false;$('speakerBtn').disabled=false;$('chatToggle').disabled=false;myName=($('playerName').value||'لاعب').trim().slice(0,18);socket.emit('room:create',{name:myName,rules:{maxPip:6,handSize:7,targetScore:100,allowDraw:true}});};
-$('joinBtn').onclick=()=>{myName=($('playerName').value||'لاعب').trim().slice(0,18);const code=$('roomCode').value.trim().toUpperCase(),s=savedSession();socket.emit('room:join',{name:myName,code,token:s?.code===code?s.token:undefined});};
+$('joinBtn').onclick=()=>{offlineMode=false;document.body.classList.remove('offline-game');$('chatInput').disabled=false;$('chatForm').querySelector('button').disabled=false;$('micBtn').disabled=false;$('speakerBtn').disabled=false;$('chatToggle').disabled=false;myName=($('playerName').value||'لاعب').trim().slice(0,18);const code=$('roomCode').value.trim().toUpperCase(),s=savedSession();socket.emit('room:join',{name:myName,code,token:s?.code===code?s.token:undefined});};
 $('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText(roomCode);toast('تم نسخ رمز الغرفة');}catch{toast('رمز الغرفة: '+roomCode);}};
 $('startBtn').onclick=()=>{socket.emit('game:start');};
 $('rotateBtn')?.addEventListener('click',requestLandscape);
 window.addEventListener('resize',updateGameOrientation);
 window.addEventListener('orientationchange',updateGameOrientation);
 $('maxPip').onchange=$('handSize').onchange=$('targetScore').onchange=$('allowDraw').onchange=()=>socket.emit('room:rules',{maxPip:$('maxPip').value,handSize:$('handSize').value,targetScore:$('targetScore').value,allowDraw:$('allowDraw').value});
-$('undoBtn').onclick=()=>{if(selectedTile){selectedTile=null;renderGame(state);return;}if(offlineMode&&localHistory.length){state=JSON.parse(localHistory.pop());renderGame(state);runOfflineBots();}else toast('لا توجد خطوة محلية قابلة للتراجع.');};
+
 function confirmLeaveGame(){
  if(document.getElementById('leaveConfirm'))return;
  const box=document.createElement('div');box.id='leaveConfirm';box.className='result-overlay';
