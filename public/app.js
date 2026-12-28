@@ -174,13 +174,13 @@ function renderBoardChain(tiles,anchorId){
    point=path[d-1]||path[path.length-1];
    const prev=d===1?center:path[d-2], next=path[d]||null;
    angle=Math.atan2(prev.y-point.y,prev.x-point.x)*180/Math.PI;
-   if(next){const after=path[d+1]||null;const ax=point.x-prev.x,ay=point.y-prev.y,bx=next.x-point.x,by=next.y-point.y;isTurn=ax!==bx||ay!==by;if(after){const cx=after.x-next.x,cy=after.y-next.y;isTurn=isTurn||bx!==cx||by!==cy;}}
+   if(next){const ax=point.x-prev.x,ay=point.y-prev.y,bx=next.x-point.x,by=next.y-point.y;isTurn=ax!==bx||ay!==by;}
   }else if(index>anchor){
    const d=index-anchor,path=BOARD_DOWN_PATH;
    point=path[d-1]||path[path.length-1];
    const prev=d===1?center:path[d-2], next=path[d]||null;
    angle=Math.atan2(point.y-prev.y,point.x-prev.x)*180/Math.PI;
-   if(next){const after=path[d+1]||null;const ax=point.x-prev.x,ay=point.y-prev.y,bx=next.x-point.x,by=next.y-point.y;isTurn=ax!==bx||ay!==by;if(after){const cx=after.x-next.x,cy=after.y-next.y;isTurn=isTurn||bx!==cx||by!==cy;}}
+   if(next){const ax=point.x-prev.x,ay=point.y-prev.y,bx=next.x-point.x,by=next.y-point.y;isTurn=ax!==bx||ay!==by;}
   }
   if(index===anchor)angle=tile.a===tile.b?0:90;
   else if(tile.a===tile.b&&!isTurn)angle+=90;
