@@ -35,7 +35,7 @@ function pipHTML(value,offset){
 function dominoHTML(tile, cls='', selectable=false){
  const id='domino-clip-'+(++dominoRenderId);
  const classes=['domino',cls,(tile.a===tile.b?'double':'')].filter(Boolean).join(' ');
- return `<div class="${classes}" ${selectable?`data-tile="${tile.id}" draggable="true"`:''}><svg class="domino-art" viewBox="0 0 120 60" role="img" aria-label="${tile.a} إلى ${tile.b}"><defs><clipPath id="${id}"><rect x="1" y="1" width="118" height="58" rx="5"/></clipPath></defs><g clip-path="url(#${id})"><rect x="1" y="1" width="118" height="58" rx="5" fill="#f4ecd9"/><g fill="#172333">${pipHTML(tile.a,0)}${pipHTML(tile.b,60)}</g><path d="M60 2V58" stroke="#9d927e" stroke-width="2"/></g><rect x="1" y="1" width="118" height="58" rx="5" fill="none" stroke="#a99b80" stroke-width="2"/></svg></div>`;
+ return `<div class="${classes}" ${selectable?`data-tile="${tile.id}"`:''}><svg class="domino-art" viewBox="0 0 120 60" role="img" aria-label="${tile.a} إلى ${tile.b}"><defs><clipPath id="${id}"><rect x="1" y="1" width="118" height="58" rx="5"/></clipPath></defs><g clip-path="url(#${id})"><rect x="1" y="1" width="118" height="58" rx="5" fill="#f4ecd9"/><g fill="#172333">${pipHTML(tile.a,0)}${pipHTML(tile.b,60)}</g><path d="M60 2V58" stroke="#9d927e" stroke-width="2"/></g><rect x="1" y="1" width="118" height="58" rx="5" fill="none" stroke="#a99b80" stroke-width="2"/></svg></div>`;
 }
 function requestLandscape(){document.body.classList.remove('landscape-emulated');}
 
