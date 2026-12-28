@@ -150,15 +150,19 @@ function renderSeats(room){
 function buildBoardBranch(direction){
  const path=[];
  if(direction==='up'){
-  for(let y=5;y>=0;y--)path.push({x:4,y});
-  for(let x=3;x>=0;x--)path.push({x,y:0});
-  for(let y=1;y<=5;y++)path.push({x:0,y});
-  for(let x=1;x<=3;x++)path.push({x,y:5});
+  // From the center: left, up, right, then down along the upper lane.
+  for(let x=3;x>=0;x--)path.push({x,y:6});
+  for(let y=5;y>=0;y--)path.push({x:0,y});
+  for(let x=1;x<=8;x++)path.push({x,y:0});
+  for(let y=1;y<=5;y++)path.push({x:8,y});
+  for(let x=7;x>=5;x--)path.push({x,y:5});
  }else{
-  for(let y=7;y<=12;y++)path.push({x:4,y});
-  for(let x=5;x<=8;x++)path.push({x,y:12});
-  for(let y=11;y>=7;y--)path.push({x:8,y});
-  for(let x=7;x>=5;x--)path.push({x,y:7});
+  // From the center: right, down, then left along the lower lane.
+  for(let x=5;x<=8;x++)path.push({x,y:6});
+  for(let y=7;y<=12;y++)path.push({x:8,y});
+  for(let x=7;x>=0;x--)path.push({x,y:12});
+  for(let y=11;y>=7;y--)path.push({x:0,y});
+  for(let x=1;x<=7;x++)path.push({x,y:7});
  }
  return path;
 }
@@ -168,22 +172,37 @@ function renderBoardChain(tiles,anchorId){
  const found=tiles.findIndex(t=>String(t.id)===String(anchorId));
  const anchor=found<0?0:found, center={x:4,y:6};
  return tiles.map((tile,index)=>{
-  let point=center,angle=90,isTurn=false;
+  let point=center,angle=0,isTurn=false,outgoingAngle=0;
   if(index<anchor){
    const d=anchor-index, path=BOARD_UP_PATH;
    point=path[d-1]||path[path.length-1];
    const prev=d===1?center:path[d-2], next=path[d]||null;
+   // Tile order runs from the outer end back toward the anchor.
    angle=Math.atan2(prev.y-point.y,prev.x-point.x)*180/Math.PI;
-   if(next){const ax=point.x-prev.x,ay=point.y-prev.y,bx=next.x-point.x,by=next.y-point.y;isTurn=ax!==bx||ay!==by;}
+   if(next){
+    const inX=point.x-next.x,inY=point.y-next.y;
+    const outX=prev.x-point.x,outY=prev.y-point.y;
+    isTurn=inX!==outX||inY!==outY;
+    outgoingAngle=angle;
+   }
   }else if(index>anchor){
    const d=index-anchor,path=BOARD_DOWN_PATH;
    point=path[d-1]||path[path.length-1];
    const prev=d===1?center:path[d-2], next=path[d]||null;
    angle=Math.atan2(point.y-prev.y,point.x-prev.x)*180/Math.PI;
-   if(next){const ax=point.x-prev.x,ay=point.y-prev.y,bx=next.x-point.x,by=next.y-point.y;isTurn=ax!==bx||ay!==by;}
+   if(next){
+    const inX=point.x-prev.x,inY=point.y-prev.y;
+    const outX=next.x-point.x,outY=next.y-point.y;
+    isTurn=inX!==outX||inY!==outY;
+    outgoingAngle=Math.atan2(outY,outX)*180/Math.PI;
+   }
   }
   if(index===anchor)angle=tile.a===tile.b?0:90;
-  else if(tile.a===tile.b&&!isTurn)angle+=90;
+  else if(tile.a===tile.b){
+   // A double at the start of a corner follows the new direction.
+   if(isTurn)angle=outgoingAngle;
+   else angle+=90;
+  }
   const left=((point.x+0.5)/9)*100,top=((point.y+0.5)/13)*100;
   const cls='board-tile'+(tile.a===tile.b?' double':'');
   return '<div class="board-cell" style="left:'+left+'%;top:'+top+'%;--tile-angle:rotate('+angle+'deg)">'+dominoHTML({a:tile.left,b:tile.right},cls)+'</div>';
