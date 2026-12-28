@@ -27,10 +27,10 @@ const PIP_LAYOUTS={
 };
 let dominoRenderId=0;
 function pipHTML(value,offset){
- const points=PIP_LAYOUTS[value]||[];
- return points.map(([x,y])=>value<=9
-  ?'<circle cx="'+(offset+14+x*16)+'" cy="'+(10+y*20)+'" r="5.6"/>'
-  :'<circle cx="'+(offset+10+x*18)+'" cy="'+(6+y*14)+'" r="4.5"/>').join('');
+ const points=PIP_LAYOUTS[Number(value)]||[];
+ return points.map(([x,y])=>
+  '<circle cx="'+(offset+14+x*16)+'" cy="'+(10+y*20)+'" r="6.4"/>'
+ ).join('');
 }
 function dominoHTML(tile, cls='', selectable=false){
  const id='domino-clip-'+(++dominoRenderId);
@@ -147,31 +147,19 @@ function renderSeats(room){
  const seatHTML=(p,i)=>p?`<div class="seat ${p.connected?'':'offline'}"><div class="avatar">${i+1}</div><div><div class="seat-name">${esc(p.name)} ${i===mySeat?'(أنت)':''}</div><small>${p.connected?'متصل':'غير متصل'} · المقعد ${i+1}</small></div></div>`:`<div class="seat"><div class="avatar">＋</div><div><div class="seat-name">بانتظار لاعب</div><small>المقعد ${i+1}</small></div></div>`;
  $('teamA').innerHTML=seatHTML(room.players[0],0)+seatHTML(room.players[2],2);$('teamB').innerHTML=seatHTML(room.players[1],1)+seatHTML(room.players[3],3);
 }
-function boardBranch(count,startY,stepY,stepX){
- const out=[];let x=4,y=startY,dy=stepY;
- for(let i=0;i<count;i++){
-  let nx=x,ny=y+dy;
-  if(ny<0||ny>4){
-   nx=x+stepX;ny=y;dy=-dy;
-  }
-  if(nx<0||nx>8)break;
-  out.push({x1:x,y1:y,x2:nx,y2:ny,vertical:x===nx});
-  x=nx;y=ny;
- }
- return out;
-}
 function renderBoardChain(tiles,anchorId){
  const anchor=Math.max(0,tiles.findIndex(t=>String(t.id)===String(anchorId)));
- const up=boardBranch(anchor,1,-1,-1).reverse();
- const down=boardBranch(tiles.length-anchor-1,2,1,1);
- const segments=[...up,{x1:4,y1:1,x2:4,y2:2,vertical:true},...down];
+ const rowStep=8;
  return tiles.map((t,i)=>{
-  const p=segments[i]||segments[segments.length-1];
-  const left=((p.x1+p.x2)/2/8)*100;
-  const top=((p.y1+p.y2)/2/4)*100;
-  const reverse=p.x2<p.x1||p.y2<p.y1;
-  const cls='board-tile'+(t.a===t.b?' double':'')+(p.vertical?' vertical':'')+(reverse?' reverse':'');
-  return '<div class="board-cell '+(p.vertical?'vertical':'horizontal')+'" style="left:'+left+'%;top:'+top+'%">'+dominoHTML({a:t.left,b:t.right},cls)+'</div>';
+  const delta=i-anchor;
+  const level=Math.abs(delta);
+  const direction=delta<0?-1:1;
+  const y=50+direction*level*rowStep;
+  const x=50;
+  const isDouble=Number(t.a)===Number(t.b);
+  const cls='board-tile vertical'+(isDouble?' double':'')+(delta<0?' reverse':'');
+  return '<div class="board-cell '+(isDouble?'double':'vertical')+'" style="left:'+x+'%;top:'+y+'%">'+
+   dominoHTML({a:t.left,b:t.right},cls)+'</div>';
  }).join('');
 }
 function renderGame(room){
