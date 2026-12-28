@@ -631,3 +631,42 @@ body.in-game .board{width:calc(100% - 82px)!important;margin-inline:auto!importa
  body.in-game .opponent-row .opponent{width:61px!important;max-width:61px!important;padding:3px!important}
  body.in-game .board{width:calc(100% - 72px)!important}
 }
+
+/* Stable domino chain layout: one tile per grid cell, no transformed
+   wrapper overflow. The SVG rotates inside vertical cells only. */
+body.in-game .board{
+ display:grid!important;
+ grid-template-columns:repeat(6,minmax(0,1fr))!important;
+ grid-template-rows:repeat(6,minmax(0,1fr))!important;
+ gap:1px!important;overflow:hidden!important;
+ align-items:center!important;justify-items:center!important;
+}
+body.in-game .board-cell{
+ width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ overflow:visible!important;
+}
+body.in-game .board .domino.board-tile{
+ width:min(100%,44px)!important;height:22px!important;
+ max-width:44px!important;max-height:22px!important;
+ aspect-ratio:2/1!important;flex:none!important;transform:none!important;
+}
+body.in-game .board .domino.board-tile .domino-art{
+ position:static!important;display:block!important;width:100%!important;height:100%!important;
+ transform:none!important;
+}
+body.in-game .board .domino.board-tile.vertical{
+ width:22px!important;height:min(100%,38px)!important;
+ max-width:22px!important;max-height:38px!important;aspect-ratio:1/1!important;
+}
+body.in-game .board .domino.board-tile.vertical .domino-art{
+ position:absolute!important;left:50%!important;top:50%!important;
+ width:38px!important;height:19px!important;
+ transform:translate(-50%,-50%) rotate(90deg)!important;
+}
+body.in-game .board .domino.board-tile.double{
+ width:min(100%,44px)!important;height:22px!important;aspect-ratio:2/1!important;
+}
+body.in-game .board .domino.board-tile.double.vertical{
+ width:22px!important;height:min(100%,38px)!important;aspect-ratio:1/1!important;
+}
