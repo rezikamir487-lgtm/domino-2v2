@@ -891,3 +891,25 @@ body.in-game #board .board-cell{
  width:11.1111111%!important;
  height:7.6923077%!important;
 }
+
+/* Round continuation: any connected player may advance after a completed round. */
+/* End targets sit directly on the two visible extensions of the chain. */
+body.in-game .table-center{position:relative!important}
+body.in-game .ends{
+ position:absolute!important;inset:0!important;z-index:8!important;
+ display:block!important;pointer-events:none!important;
+}
+body.in-game .ends .end-target{
+ position:absolute!important;left:50%!important;transform:translateX(-50%)!important;
+ width:104px!important;min-height:38px!important;padding:5px 12px!important;
+ border-radius:24px!important;pointer-events:auto!important;
+ opacity:0!important;visibility:hidden!important;
+}
+body.in-game .ends #leftTarget{top:2px!important;bottom:auto!important}
+body.in-game .ends #rightTarget{bottom:2px!important;top:auto!important}
+body.in-game .ends .end-target.available{
+ opacity:1!important;visibility:visible!important;
+ background:#173c32ee!important;color:#f7e7c1!important;
+ border:2px solid #8fe58a!important;
+ box-shadow:0 0 13px #65e878!important;
+}
