@@ -158,7 +158,7 @@ function renderBoardChain(tiles){
  const path=boardPathPositions();
  return tiles.map((t,i)=>{
   const p=path[i]||{r:Math.floor(i/6),c:(i%6)+1};
-  const turn=i>0&&p.r!==path[i-1].r;
+  const turn=i>1&&((p.r-path[i-1].r)!==(path[i-1].r-path[i-2].r)||(p.c-path[i-1].c)!==(path[i-1].c-path[i-2].c));
   const cls='board-tile'+(t.a===t.b?' double':'')+(turn?' path-turn':'');
   return '<div class="board-cell" style="grid-row:'+(p.r+1)+';grid-column:'+p.c+'">'+dominoHTML({a:t.left,b:t.right},cls)+'</div>';
  }).join('');
@@ -186,7 +186,7 @@ function renderGame(room){
  $('passBtn').disabled=room.status!=='playing'||g.current!==mySeat||canPlay;
  $('hand').querySelectorAll('[data-tile]').forEach(el=>{
   const t=mine.find(x=>x.id===el.dataset.tile);
-  const valid=!g.ends||!!t&&(t.a===g.ends.left||t.b===g.ends.left||t.a===g.ends.right||t.b===g.ends.right);
+  const valid=!g.ends?(g.round!==1||!!t&&(t.a===6&&t.b===6)):!!t&&(t.a===g.ends.left||t.b===g.ends.left||t.a===g.ends.right||t.b===g.ends.right);
   el.classList.toggle('valid-tile',valid&&g.current===mySeat);
   el.classList.toggle('invalid-tile',!valid);
  });
@@ -221,10 +221,9 @@ function startOfflinePractice(winningTeam=null,preserve=false){
  const hands=[[],[],[],[]];for(let n=0;n<7;n++)for(let s=0;s<4;s++)hands[s].push(pile.pop());
  let start=0;
  if(winningTeam===0||winningTeam===1)start=[winningTeam,winningTeam+2][Math.floor(Math.random()*2)];
- else {let best=-1;hands.forEach((hand,s)=>hand.forEach(t=>{const v=t.a===t.b?100+t.a:t.a+t.b;if(v>best){best=v;start=s;}}));}
+ else start=hands.findIndex(h=>h.some(t=>t.a===6&&t.b===6));
  const board=[];let ends=null;
- if(!preserve){const openerSeat=hands.findIndex(h=>h.some(t=>t.a===6&&t.b===6));const opener=hands[openerSeat].splice(hands[openerSeat].findIndex(t=>t.a===6&&t.b===6),1)[0];board.push({...opener,left:6,right:6});ends={left:6,right:6};start=(openerSeat+1)%4;}
- state={code:'OFFLINE',yourSeat:0,hostSeat:0,status:'playing',rules:{maxPip:6,handSize:7,targetScore:100,allowDraw:false},players:[{name:myName,connected:true},{name:'لاعب آلي 1',connected:true},{name:'لاعب آلي 2',connected:true},{name:'لاعب آلي 3',connected:true}],game:{hands,handCounts:hands.map(h=>h.length),board,current:start,ends,scores:previous?[...previous.scores]:[0,0],boneyard:[],boneyardCount:0,passes:0,lastAction:preserve?'بدأ الفريق الفائز الجولة بحجر من اختياره':'بدأت الجولة بحجر 6-6',round:previous?previous.round+1:1}};
+ state={code:'OFFLINE',yourSeat:0,hostSeat:0,status:'playing',rules:{maxPip:6,handSize:7,targetScore:100,allowDraw:false},players:[{name:myName,connected:true},{name:'لاعب آلي 1',connected:true},{name:'لاعب آلي 2',connected:true},{name:'لاعب آلي 3',connected:true}],game:{hands,handCounts:hands.map(h=>h.length),board,current:start,ends,scores:previous?[...previous.scores]:[0,0],boneyard:[],boneyardCount:0,passes:0,lastAction:preserve?'الفريق الفائز يبدأ الجولة بحجر من اختياره':'الجولة الأولى تبدأ بحجر 6-6',round:previous?previous.round+1:1}};
  chatMine=[];$('connectionText').textContent='وضع أوفلاين';$('connectionDot').parentElement.classList.remove('online');
  $('chatMessages').innerHTML='<div class="chat-empty">الدردشة غير متاحة في وضع الأوفلاين</div>';$('chatInput').disabled=true;$('chatForm').querySelector('button').disabled=true;
  $('micBtn').disabled=true;$('speakerBtn').disabled=true;$('chatToggle').disabled=true;$('voiceStatus').textContent='الصوت غير متاح دون إنترنت';$('chatPanel').classList.add('hidden');
@@ -258,7 +257,7 @@ function runOfflineBots(){
  botTimer=setTimeout(()=>{
   if(!offlineMode||state?.status!=='playing')return;
   const g=state.game,seat=g.current,hand=g.hands[seat];let options=[];
-  hand.forEach(t=>{if(!g.ends)options.push({t,side:'right'});else{if(t.a===g.ends.left||t.b===g.ends.left)options.push({t,side:'left'});if(t.a===g.ends.right||t.b===g.ends.right)options.push({t,side:'right'});}});
+  hand.forEach(t=>{if(!g.ends){if(g.round!==1||(t.a===6&&t.b===6))options.push({t,side:'right'});}else{if(t.a===g.ends.left||t.b===g.ends.left)options.push({t,side:'left'});if(t.a===g.ends.right||t.b===g.ends.right)options.push({t,side:'right'});}});
   if(options.length){const pick=options[Math.floor(Math.random()*options.length)];localMove(seat,pick.t.id,pick.side);}
   else {g.passes++;g.lastAction=state.players[seat].name+' مرّر الدور';g.current=(seat+1)%4;if(g.passes>=4){finishOfflineRound();}renderGame(state);}
   if(state.status==='playing'&&g.current!==0)runOfflineBots();
@@ -298,7 +297,7 @@ $('hand').onclick=e=>{
  const el=e.target.closest('[data-tile]');if(!el||!state||state.game.current!==mySeat)return;
  const id=el.dataset.tile,tile=(state.game.hands[mySeat]||[]).find(x=>x.id===id);if(!tile)return;
  const ends=state.game.ends;
- if(!ends){clearSideTargets();if(offlineMode){localMove(mySeat,id,'right');runOfflineBots();}else socket.emit('game:play',{tileId:id,side:'right'});return;}
+ if(!ends){if(state.game.round===1&&(tile.a!==6||tile.b!==6)){toast('الجولة الأولى تبدأ بحجر 6-6 فقط.');return;}clearSideTargets();if(offlineMode){localMove(mySeat,id,'right');runOfflineBots();}else socket.emit('game:play',{tileId:id,side:'right'});return;}
  const l=tile.a===ends.left||tile.b===ends.left,r=tile.a===ends.right||tile.b===ends.right;
  if(l&&r)showSideTargets(id);
  else if(l){clearSideTargets();if(offlineMode){localMove(mySeat,id,'left');runOfflineBots();}else socket.emit('game:play',{tileId:id,side:'left'});}
