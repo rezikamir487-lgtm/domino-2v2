@@ -5,7 +5,6 @@
 <title>دومينو | 2 ضد 2</title><link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<div id="rotateNotice" class="rotate-notice" dir="rtl"><div class="rotate-card"><div class="rotate-phone">▯</div><h2>أدر هاتفك للعب</h2><p>هذه الطاولة مصممة للوضع الأفقي.</p><button id="rotateBtn" class="btn primary">حاول تدوير الشاشة</button></div></div>
 <div class="app-shell">
 <header class="topbar"><div class="brand"><div class="brand-mark">▰</div><div><b>دومينو</b><small>ONLINE · 2 ضد 2</small></div></div><div class="connection"><i id="connectionDot"></i><span id="connectionText">جاري الاتصال...</span></div></header>
 <main>
@@ -23,11 +22,29 @@
   <button id="startBtn" class="btn primary full" disabled>ابدأ المباراة (4/4)</button><p id="lobbyHint" class="muted center">شارك الرمز مع ثلاثة أصدقاء للبدء.</p>
 </section>
 <section id="game" class="hidden game-layout">
- <div class="game-top"><div class="scoreboard"><div><small>الفريق 1</small><b id="scoreA">0</b></div><div class="score-divider">:</div><div><small>الفريق 2</small><b id="scoreB">0</b></div></div><strong id="gameRoomCode">------</strong><div class="top-tools"><span class="offline-pill">● وضع أوفلاين</span><button id="speakerBtn" class="icon-btn" type="button" aria-label="الصوت">◖))</button><button id="micBtn" class="icon-btn" type="button" aria-label="الميكروفون">♩</button><div class="utility-wrap"><button id="menuBtn" class="icon-btn" aria-label="القائمة">↗</button><div id="quickMenu" class="quick-menu hidden"><button id="rulesQuick">القواعد والإعدادات</button><button id="soundQuick">كتم / تشغيل الصوت</button><button id="leaveQuick">مغادرة الطاولة</button></div></div></div></div>
- <div class="opponent opponent-top" id="seat2"></div><div class="table-wrap"><div class="table-center"><div class="turn-pill" id="turnPill">بانتظار بدء اللعب</div><div class="team-pill" id="teamPill">الفريقان يتنافسان</div><div class="board-tools"><button id="fitBoard" class="mini-tool" title="إعادة توسيط اللوحة">⌖</button><button id="layoutToggle" class="mini-tool" title="تبديل التخطيط">↔</button></div><div id="board" class="board"><span class="empty-board">تظهر القطع هنا</span></div><div class="ends"><span>يسار: <b id="leftEnd">—</b></span><span>يمين: <b id="rightEnd">—</b></span></div><div id="turnText" class="turn-text hidden"></div></div><div class="opponent-row"><div class="opponent" id="seat1"></div><div class="opponent" id="seat3"></div></div></div>
- <div class="game-bottom"><div class="hand-head"><b>قطعك</b><span id="handCount">0 قطعة</span></div><div id="hand" class="hand"></div><div class="game-actions"><button id="drawBtn" class="btn secondary">سحب / بوني <small id="boneyardCount">0</small></button><button id="passBtn" class="btn ghost" disabled>تمرير الدور</button><button id="undoBtn" class="btn ghost">إلغاء / تراجع</button></div><div class="hand-mode"><span>الضغط أو السحب</span><button id="dragToggle" class="mini-tool" aria-pressed="false">السحب: إيقاف</button></div></div>
- <aside class="chat-panel"><div class="chat-head"><b>الدردشة</b><small>داخل الغرفة فقط</small></div>
- <section class="voice-box" aria-label="الدردشة الصوتية"><div class="voice-head"><div><b>الدردشة الصوتية</b><small id="voiceStatus">الصوت متاح لأعضاء الغرفة فقط</small></div><span class="voice-live" id="voiceLive">● خاص</span></div><div class="voice-actions voice-actions-hidden"></div><div id="voicePeers" class="voice-peers">بانتظار اتصال اللاعبين...</div><div id="remoteAudios" class="remote-audios"></div></section><div id="chatMessages" class="chat-messages"><div class="chat-empty">ابدأ الحديث مع فريقك 👋</div></div><form id="chatForm" class="chat-form"><input id="chatInput" maxlength="240" placeholder="اكتب رسالة..."><button class="btn primary" type="submit">إرسال</button></form></aside>
+ <div class="game-top">
+  <div class="scoreboard" aria-label="نتيجة الفريقين"><div><small>الفريق 1</small><b id="scoreA">0</b></div><div class="score-divider">:</div><div><small>الفريق 2</small><b id="scoreB">0</b></div></div>
+  <div class="top-tools">
+   <button id="micBtn" class="icon-btn" type="button" aria-label="تشغيل الميكروفون" title="الميكروفون">🎙</button>
+   <button id="speakerBtn" class="icon-btn" type="button" aria-label="تشغيل السماعات" title="السماعات">🔊</button>
+   <button id="chatToggle" class="icon-btn" type="button" aria-label="الدردشة الكتابية" title="الدردشة">💬</button>
+   <button id="leaveGame" class="icon-btn exit-btn" type="button" aria-label="الخروج من المباراة" title="الخروج">⏻</button>
+  </div>
+  <strong id="gameRoomCode" class="room-code">------</strong>
+ </div>
+ <div class="opponent opponent-top" id="seat2"></div>
+ <div class="table-wrap"><div class="table-center">
+  <div class="turn-pill" id="turnPill">بانتظار بدء اللعب</div>
+  <div class="team-pill" id="teamPill">الفريقان يتنافسان</div>
+  <div id="board" class="board"><span class="empty-board">تظهر القطع هنا</span></div>
+  <div class="ends"><button id="leftTarget" class="end-target" type="button" aria-label="اللعب عند الطرف الأيسر">الطرف الأيسر</button><button id="rightTarget" class="end-target" type="button" aria-label="اللعب عند الطرف الأيمن">الطرف الأيمن</button></div>
+  <div id="turnText" class="turn-text hidden"></div>
+ </div><div class="opponent-row"><div class="opponent" id="seat1"></div><div class="opponent" id="seat3"></div></div></div>
+ <div class="game-bottom"><div class="hand-head"><b>أحجارك</b><span id="handCount">0 حجر</span></div><div id="hand" class="hand"></div><div class="game-actions"><button id="passBtn" class="btn ghost" disabled>تمرير الدور</button></div></div>
+ <aside class="chat-panel hidden" id="chatPanel"><div class="chat-head"><b>الدردشة الكتابية</b><button id="chatClose" class="chat-close" type="button" aria-label="إغلاق الدردشة">×</button></div>
+  <section class="voice-box" aria-label="حالة الصوت"><div class="voice-head"><div><b>حالة الصوت</b><small id="voiceStatus">الصوت متاح لأعضاء الغرفة فقط</small></div><span class="voice-live" id="voiceLive">● خاص</span></div><div id="voicePeers" class="voice-peers">بانتظار اتصال اللاعبين...</div><div id="remoteAudios" class="remote-audios"></div></section>
+  <div id="chatMessages" class="chat-messages"><div class="chat-empty">ابدأ الحديث مع اللاعبين</div></div><form id="chatForm" class="chat-form"><input id="chatInput" maxlength="240" placeholder="اكتب رسالة..."><button class="btn primary" type="submit">إرسال</button></form>
+ </aside>
 </section>
 </main><div id="toast" class="toast"></div>
 </div>
