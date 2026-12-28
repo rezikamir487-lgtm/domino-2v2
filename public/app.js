@@ -157,8 +157,8 @@ function renderBoardChain(tiles,anchorId){
   const direction=delta<0?-1:1;
   const row=Math.floor((level-1)/4);
   const slot=(level-1)%4;
-  const y=50+direction*(slot+0.5)*rowStep;
-  const x=50+(row%2===0?0:(row%2===1?(direction<0?-1:1)*17:0));
+  const y=level===0?50:50+direction*(slot+0.5)*rowStep;
+  const x=level===0?50:50+(row%2===0?0:(direction<0?-1:1)*17);
   const isDouble=Number(t.a)===Number(t.b);
   const cls='board-tile vertical'+(isDouble?' double':'')+(delta<0?' reverse':'');
   return '<div class="board-cell '+(isDouble?'double':'vertical')+'" style="left:'+x+'%;top:'+y+'%">'+
