@@ -149,16 +149,13 @@ function renderSeats(room){
 }
 function renderBoardChain(tiles,anchorId){
  const anchor=Math.max(0,tiles.findIndex(t=>String(t.id)===String(anchorId)));
- const maxSide=Math.max(anchor,tiles.length-anchor-1);
- const rowStep=24;
+ const rowStep=8;
  return tiles.map((t,i)=>{
   const delta=i-anchor;
   const level=Math.abs(delta);
   const direction=delta<0?-1:1;
-  const row=Math.floor((level-1)/4);
-  const slot=(level-1)%4;
-  const y=level===0?50:50+direction*(slot+0.5)*rowStep;
-  const x=level===0?50:50+(row%2===0?0:(direction<0?-1:1)*17);
+  const y=50+direction*level*rowStep;
+  const x=50;
   const isDouble=Number(t.a)===Number(t.b);
   const cls='board-tile vertical'+(isDouble?' double':'')+(delta<0?' reverse':'');
   return '<div class="board-cell '+(isDouble?'double':'vertical')+'" style="left:'+x+'%;top:'+y+'%">'+
