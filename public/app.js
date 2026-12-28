@@ -14,11 +14,23 @@ function updateGameOrientation(){document.body.classList.remove('landscape-emula
 function show(id){screens.forEach(s=>$(s).classList.toggle('hidden',s!==id));document.body.classList.toggle('in-game',id==='game');updateGameOrientation();}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-const PIP_LAYOUTS={0:[],1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],4:[[0,0],[2,0],[0,2],[2,2]],5:[[0,0],[2,0],[1,1],[0,2],[2,2]],6:[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]]};
+const PIP_LAYOUTS={
+ 0:[],1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],
+ 4:[[0,0],[2,0],[0,2],[2,2]],5:[[0,0],[2,0],[1,1],[0,2],[2,2]],
+ 6:[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]],
+ 7:[[0,0],[2,0],[0,1],[1,1],[2,1],[0,2],[2,2]],
+ 8:[[0,0],[1,0],[2,0],[0,1],[2,1],[0,2],[1,2],[2,2]],
+ 9:[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2]],
+ 10:[[0,0],[1,0],[2,0],[0,1],[2,1],[0,2],[2,2],[0,3],[1,3],[2,3]],
+ 11:[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[2,2],[0,3],[1,3],[2,3]],
+ 12:[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2],[0,3],[1,3],[2,3]]
+};
 let dominoRenderId=0;
 function pipHTML(value,offset){
  const points=PIP_LAYOUTS[value]||[];
- return points.map(([x,y])=>'<circle cx="'+(offset+14+x*16)+'" cy="'+(10+y*20)+'" r="5.6"/>').join('');
+ return points.map(([x,y])=>value<=9
+  ?'<circle cx="'+(offset+14+x*16)+'" cy="'+(10+y*20)+'" r="5.6"/>'
+  :'<circle cx="'+(offset+10+x*18)+'" cy="'+(6+y*14)+'" r="4.5"/>').join('');
 }
 function dominoHTML(tile, cls='', selectable=false){
  const id='domino-clip-'+(++dominoRenderId);
