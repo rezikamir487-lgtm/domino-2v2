@@ -847,3 +847,32 @@ body.in-game #board .empty-board{
   height:min(66vh,590px)!important;
  }
 }
+
+
+/* Every domino is one self-contained SVG tile. Doubles in hands/reveals
+   keep the same readable horizontal face; only board placement rotates
+   the whole tile, never the numbering independently. */
+body.in-game .hand .domino,
+body.in-game .revealed-tiles .domino{
+ width:clamp(44px,8vw,58px)!important;
+ height:clamp(27px,4.8vw,36px)!important;
+ flex:0 0 clamp(44px,8vw,58px)!important;
+ aspect-ratio:2/1!important;
+ flex-direction:row!important;
+}
+body.in-game .hand .domino.double,
+body.in-game .revealed-tiles .domino.double{
+ width:clamp(44px,8vw,58px)!important;
+ height:clamp(27px,4.8vw,36px)!important;
+ flex-basis:clamp(44px,8vw,58px)!important;
+}
+body.in-game .hand .domino .domino-art,
+body.in-game .revealed-tiles .domino .domino-art,
+body.in-game .hand .domino.double .domino-art,
+body.in-game .revealed-tiles .domino.double .domino-art{
+ position:static!important;
+ left:auto!important;top:auto!important;
+ width:100%!important;height:100%!important;
+ transform:none!important;
+}
+body.in-game .revealed-tiles .domino{display:block!important;overflow:hidden!important}
