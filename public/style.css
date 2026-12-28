@@ -617,3 +617,17 @@ body.in-game .hand-mode,body.in-game .board-tools,body.in-game #drawBtn,body.in-
 
 body.in-game .board{grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-template-rows:repeat(6,minmax(25px,1fr))!important}
 @media(max-width:420px){body.in-game .board{grid-template-rows:repeat(6,minmax(22px,1fr))!important}}
+
+/* Keep the two opponents at the outer edges, clear of the domino path */
+body.in-game .opponent-row{inset:50% 0 auto!important;height:0!important;display:block!important}
+body.in-game .opponent-row .opponent{position:absolute!important;top:0!important;width:68px!important;max-width:68px!important;min-height:34px!important;padding:4px 5px!important;pointer-events:auto!important}
+body.in-game .opponent-row #seat1{left:0!important;right:auto!important}
+body.in-game .opponent-row #seat3{right:0!important;left:auto!important}
+body.in-game .opponent-row .seat-info{display:flex!important;flex-direction:column!important;align-items:center!important;gap:1px!important;min-width:0!important}
+body.in-game .opponent-row .seat-info b{max-width:58px!important;overflow:hidden!important;text-overflow:ellipsis!important}
+body.in-game .opponent-row .seat-info small{font-size:8px!important}
+body.in-game .board{width:calc(100% - 82px)!important;margin-inline:auto!important}
+@media(max-width:420px){
+ body.in-game .opponent-row .opponent{width:61px!important;max-width:61px!important;padding:3px!important}
+ body.in-game .board{width:calc(100% - 72px)!important}
+}
