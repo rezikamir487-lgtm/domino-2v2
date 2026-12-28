@@ -147,26 +147,35 @@ function renderSeats(room){
  const seatHTML=(p,i)=>p?`<div class="seat ${p.connected?'':'offline'}"><div class="avatar">${i+1}</div><div><div class="seat-name">${esc(p.name)} ${i===mySeat?'(أنت)':''}</div><small>${p.connected?'متصل':'غير متصل'} · المقعد ${i+1}</small></div></div>`:`<div class="seat"><div class="avatar">＋</div><div><div class="seat-name">بانتظار لاعب</div><small>المقعد ${i+1}</small></div></div>`;
  $('teamA').innerHTML=seatHTML(room.players[0],0)+seatHTML(room.players[2],2);$('teamB').innerHTML=seatHTML(room.players[1],1)+seatHTML(room.players[3],3);
 }
-function boardPathPositions(){
- // A fixed Hamiltonian path: every cell is visited once and every
- // consecutive pair is adjacent. This prevents skipped cells and overlaps.
- return [
-  [2,2],[2,3],[2,4],[2,5],[3,5],[4,5],
-  [5,5],[5,4],[5,3],[5,2],[5,1],[5,0],
-  [4,0],[4,1],[4,2],[4,3],[4,4],[3,4],
-  [3,3],[3,2],[3,1],[3,0],[2,0],[2,1],
-  [1,1],[1,0],[0,0],[0,1],[0,2],[1,2],
-  [1,3],[0,3],[0,4],[0,5],[1,5],[1,4]
- ].map(([r,c])=>({r,c}));
+function boardPathPositions(count=28){
+ // Build a continuous centerline made of equal-length domino segments.
+ // Each segment ends exactly where the next segment begins.
+ const nodes=[{x:0,y:0}];
+ let row=0,dir=1;
+ while(nodes.length<=count){
+  const current=nodes[nodes.length-1];
+  for(let step=0;step<6&&nodes.length<=count;step++){
+   const p=nodes[nodes.length-1];
+   nodes.push({x:p.x+dir,y:p.y});
+  }
+  if(nodes.length>count)break;
+  const p=nodes[nodes.length-1];
+  nodes.push({x:p.x,y:p.y+1});
+  row++;dir*=-1;
+ }
+ return nodes.slice(0,count+1).slice(1).map((end,i)=>({
+  x1:nodes[i].x,y1:nodes[i].y,x2:end.x,y2:end.y,
+  vertical:nodes[i].x===end.x
+ }));
 }
 function renderBoardChain(tiles){
- const path=boardPathPositions();
- return tiles.slice(0,path.length).map((t,i)=>{
-  const p=path[i];
-  const prev=path[i-1],next=path[i+1];
-  const vertical=next?next.r!==p.r:prev?prev.r!==p.r:false;
-  const cls='board-tile'+(t.a===t.b?' double':'')+(vertical?' vertical':'');
-  return '<div class="board-cell" style="grid-row:'+(p.r+1)+';grid-column:'+(p.c+1)+'">'+dominoHTML({a:t.left,b:t.right},cls)+'</div>';
+ const segments=boardPathPositions(tiles.length);
+ return tiles.map((t,i)=>{
+  const p=segments[i];
+  const left=((p.x1+p.x2)/2/6)*100;
+  const top=((p.y1+p.y2)/2/4)*100;
+  const cls='board-tile'+(t.a===t.b?' double':'')+(p.vertical?' vertical':'');
+  return '<div class="board-cell '+(p.vertical?'vertical':'horizontal')+'" style="left:'+left+'%;top:'+top+'%">'+dominoHTML({a:t.left,b:t.right},cls)+'</div>';
  }).join('');
 }
 function renderGame(room){
