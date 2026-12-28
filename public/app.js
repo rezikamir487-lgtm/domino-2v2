@@ -150,19 +150,16 @@ function renderSeats(room){
 function buildBoardBranch(direction){
  const path=[];
  if(direction==='up'){
-  // From the center: left, up, right, then down along the upper lane.
-  for(let x=3;x>=0;x--)path.push({x,y:6});
-  for(let y=5;y>=0;y--)path.push({x:0,y});
-  for(let x=1;x<=8;x++)path.push({x,y:0});
-  for(let y=1;y<=5;y++)path.push({x:8,y});
-  for(let x=7;x>=5;x--)path.push({x,y:5});
+  // Keep the chain vertical from the center before turning around the board.
+  for(let y=5;y>=0;y--)path.push({x:4,y});
+  for(let x=3;x>=0;x--)path.push({x,y:0});
+  for(let y=1;y<=5;y++)path.push({x:0,y});
+  for(let x=1;x<=3;x++)path.push({x,y:5});
  }else{
-  // From the center: right, down, then left along the lower lane.
-  for(let x=5;x<=8;x++)path.push({x,y:6});
-  for(let y=7;y<=12;y++)path.push({x:8,y});
-  for(let x=7;x>=0;x--)path.push({x,y:12});
-  for(let y=11;y>=7;y--)path.push({x:0,y});
-  for(let x=1;x<=7;x++)path.push({x,y:7});
+  for(let y=7;y<=12;y++)path.push({x:4,y});
+  for(let x=5;x<=8;x++)path.push({x,y:12});
+  for(let y=11;y>=7;y--)path.push({x:8,y});
+  for(let x=7;x>=5;x--)path.push({x,y:7});
  }
  return path;
 }
