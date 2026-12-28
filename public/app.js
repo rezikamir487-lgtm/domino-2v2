@@ -150,17 +150,15 @@ function renderSeats(room){
 function buildBoardBranch(direction){
  const path=[];
  if(direction==='up'){
-  path.push({x:4,y:5},{x:4,y:4},{x:4,y:3});
-  for(let x=3;x>=0;x--)path.push({x,y:3});
-  for(let x=0;x<=8;x++)path.push({x,y:2});
-  for(let x=8;x>=0;x--)path.push({x,y:1});
-  for(let x=0;x<=8;x++)path.push({x,y:0});
+  for(let y=5;y>=0;y--)path.push({x:4,y});
+  for(let x=3;x>=0;x--)path.push({x,y:0});
+  for(let y=1;y<=5;y++)path.push({x:0,y});
+  for(let x=1;x<=3;x++)path.push({x,y:5});
  }else{
-  path.push({x:4,y:7},{x:4,y:8},{x:4,y:9});
-  for(let x=5;x<=8;x++)path.push({x,y:9});
-  for(let x=8;x>=0;x--)path.push({x,y:10});
-  for(let x=0;x<=8;x++)path.push({x,y:11});
-  for(let x=8;x>=0;x--)path.push({x,y:12});
+  for(let y=7;y<=12;y++)path.push({x:4,y});
+  for(let x=5;x<=8;x++)path.push({x,y:12});
+  for(let y=11;y>=7;y--)path.push({x:8,y});
+  for(let x=7;x>=5;x--)path.push({x,y:7});
  }
  return path;
 }
@@ -171,24 +169,24 @@ function renderBoardChain(tiles,anchorId){
  const anchor=found<0?0:found;
  const center={x:4,y:6};
  return tiles.map((tile,index)=>{
-  let point=center,toward=center;
+  let point=center,toward=center,angle=90;
   if(index<anchor){
    const distance=anchor-index;
    point=BOARD_UP_PATH[distance-1]||BOARD_UP_PATH[BOARD_UP_PATH.length-1];
    toward=distance===1?center:BOARD_UP_PATH[distance-2];
+   angle=Math.atan2(toward.y-point.y,toward.x-point.x)*180/Math.PI;
   }else if(index>anchor){
    const distance=index-anchor;
    point=BOARD_DOWN_PATH[distance-1]||BOARD_DOWN_PATH[BOARD_DOWN_PATH.length-1];
    toward=distance===1?center:BOARD_DOWN_PATH[distance-2];
+   angle=Math.atan2(toward.y-point.y,toward.x-point.x)*180/Math.PI-180;
+  }else{
+   angle=tile.a===tile.b?0:90;
   }
-  const dx=toward.x-point.x,dy=toward.y-point.y;
-  let vertical=index===anchor?(tile.a!==tile.b):Math.abs(dy)>=Math.abs(dx);
-  if(tile.a===tile.b && index!==anchor)vertical=!vertical;
-  const reverse=(Math.abs(dy)>Math.abs(dx)?dy<0:dx<0);
   const left=((point.x+0.5)/9)*100;
   const top=((point.y+0.5)/13)*100;
-  const cls='board-tile'+(tile.a===tile.b?' double':'')+(vertical?' vertical':'')+(reverse?' reverse':'');
-  return '<div class="board-cell '+(vertical?'vertical':'horizontal')+'" style="left:'+left+'%;top:'+top+'%">'+dominoHTML({a:tile.left,b:tile.right},cls)+'</div>';
+  const cls='board-tile'+(tile.a===tile.b?' double':'');
+  return '<div class="board-cell" style="left:'+left+'%;top:'+top+'%;--tile-angle:rotate('+angle+'deg)">'+dominoHTML({a:tile.left,b:tile.right},cls)+'</div>';
  }).join('');
 }
 function renderGame(room){
