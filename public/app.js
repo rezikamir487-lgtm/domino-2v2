@@ -183,7 +183,7 @@ function renderBoardChain(tiles,anchorId){
    if(next){const ax=point.x-prev.x,ay=point.y-prev.y,bx=next.x-point.x,by=next.y-point.y;isTurn=ax!==bx||ay!==by;}
   }
   if(index===anchor)angle=tile.a===tile.b?0:90;
-  else if(tile.a===tile.b&&!isTurn)angle+=45;
+  else if(tile.a===tile.b&&!isTurn)angle+=90;
   const left=((point.x+0.5)/9)*100,top=((point.y+0.5)/13)*100;
   const cls='board-tile'+(tile.a===tile.b?' double':'');
   return '<div class="board-cell" style="left:'+left+'%;top:'+top+'%;--tile-angle:rotate('+angle+'deg)">'+dominoHTML({a:tile.left,b:tile.right},cls)+'</div>';
