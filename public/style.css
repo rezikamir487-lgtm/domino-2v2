@@ -428,3 +428,83 @@ body.in-game.offline-game .chat-panel{display:none!important}
 body.in-game.offline-game .game-bottom{margin-bottom:env(safe-area-inset-bottom,0)!important}
 .game-actions .btn:disabled,.game-actions .btn.empty-stock{opacity:.42!important;filter:grayscale(.35)}
 @media(max-width:600px){body.in-game .hand{justify-content:flex-start!important;padding-inline:5px!important}body.in-game .game-bottom{width:100%!important}}
+
+
+/* ===== Stable portrait match screen: navy / antique gold ===== */
+:root{--bg:#061b2e;--panel:#102d49;--panel2:#173c5b;--line:#9b895f;--text:#f5e8c8;--muted:#b8c5ce;--gold:#e7c783;--lime:#7bd58a}
+body.in-game{background:radial-gradient(ellipse at 50% 38%,#123e5c 0%,#08253d 58%,#041626 100%)!important}
+body.in-game .app-shell{width:100%!important;max-width:780px!important;padding:10px 14px 22px!important}
+body.in-game .topbar{display:none!important}
+body.in-game .game-layout{display:flex!important;flex-direction:column!important;gap:12px!important;width:100%!important;max-width:720px!important;margin:0 auto!important}
+body.in-game .game-top{order:0!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-height:58px!important;padding:7px 10px!important;border:1px solid #b99d69!important;border-radius:18px!important;background:linear-gradient(110deg,#754923,#1c3b56 54%,#122b45)!important;box-shadow:0 5px 16px #0007!important}
+body.in-game .scoreboard{display:flex!important;flex:1 1 auto!important;justify-content:flex-start!important;gap:8px!important;min-width:0!important;color:#f7e6be!important}
+body.in-game .scoreboard>div{min-width:0!important}
+body.in-game .scoreboard small{font-size:10px!important;color:#f2dba8!important;white-space:nowrap!important}
+body.in-game .scoreboard b{font-size:21px!important;color:#fff0c6!important;line-height:1.1!important}
+body.in-game .score-divider{font-size:17px!important;color:#e8c77f!important}
+body.in-game #gameRoomCode{display:none!important}
+body.in-game .top-tools{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:5px!important;flex:0 0 auto!important}
+body.in-game .offline-pill{font-size:10px!important;padding:7px 9px!important;border:1px solid #d9b66d!important;border-radius:18px!important;color:#f8e4b5!important;white-space:nowrap!important;background:#4b3825!important}
+body.in-game .icon-btn{width:36px!important;height:36px!important;border:1px solid #c6b17e!important;border-radius:50%!important;background:linear-gradient(145deg,#244b67,#102a43)!important;color:#f6dfaa!important;font-size:16px!important;flex:0 0 36px!important}
+body.in-game .table-wrap{order:1!important;display:block!important;position:relative!important;width:100%!important;aspect-ratio:1/1!important;height:auto!important;min-height:0!important;max-height:none!important;margin:14px 0 16px!important;padding:14px!important;overflow:visible!important;border:7px solid #925b35!important;border-radius:46px!important;background:linear-gradient(145deg,#b8794c,#5e351f 44%,#a86d42)!important;box-shadow:inset 0 0 0 3px #e5c18a,inset 0 0 0 8px #59351f,0 12px 28px #0009!important}
+body.in-game .table-wrap:before{content:"";position:absolute!important;inset:12px!important;border:2px solid #e6c68e!important;border-radius:31px!important;box-shadow:inset 0 0 0 4px #082d49!important;pointer-events:none!important}
+body.in-game .table-center{position:absolute!important;inset:17px!important;z-index:1!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:stretch!important;min-width:0!important;padding:20px 10px!important;border:2px solid #b69a69!important;border-radius:28px!important;background:radial-gradient(ellipse at center,#075078 0%,#064064 62%,#082a45 100%)!important;box-shadow:inset 0 0 0 5px #092e49,inset 0 0 34px #00182a!important}
+body.in-game .table-center:before{content:"";position:absolute!important;inset:9px!important;border:1px solid #d8bd8066!important;border-radius:19px!important;pointer-events:none!important}
+body.in-game .turn-pill,body.in-game .team-pill{position:relative!important;z-index:2!important;align-self:center!important;margin:0 0 5px!important;font-size:10px!important}
+body.in-game .board-tools{z-index:4!important;top:8px!important;right:8px!important}
+body.in-game .board{position:relative!important;z-index:2!important;width:100%!important;max-width:100%!important;min-height:0!important;height:100%!important;max-height:100%!important;display:flex!important;flex-wrap:wrap!important;align-content:center!important;align-items:center!important;justify-content:center!important;gap:4px!important;overflow:auto!important;direction:ltr!important;padding:18px 3px 24px!important;scrollbar-width:thin!important}
+body.in-game .domino.board-tile{width:clamp(38px,7.2vw,54px)!important;height:clamp(25px,4.5vw,34px)!important;flex:0 0 clamp(38px,7.2vw,54px)!important;border-radius:5px!important;background:#f5ecd8!important;box-shadow:0 2px 0 #8b795e,0 3px 8px #001c30!important}
+body.in-game .board .domino.double{width:clamp(27px,4.7vw,35px)!important;height:clamp(42px,7.4vw,55px)!important;flex:0 0 clamp(27px,4.7vw,35px)!important}
+body.in-game .board .domino.double .domino-art{width:clamp(42px,7.4vw,55px)!important;height:clamp(27px,4.7vw,35px)!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%) rotate(90deg)!important}
+body.in-game .hand .domino.double{width:42px!important;height:29px!important;flex:0 0 42px!important}
+body.in-game .hand .domino.double .domino-art{position:static!important;width:100%!important;height:100%!important;transform:none!important}
+body.in-game .ends{bottom:7px!important;z-index:3!important;color:#f4e2b8!important}
+body.in-game #seat2.opponent{order:0!important;position:relative!important;z-index:2!important;width:min(68%,290px)!important;min-height:76px!important;margin:0 auto -2px!important;padding:9px 12px!important;border:2px solid #b9a477!important;border-radius:17px!important;background:linear-gradient(145deg,#214968,#102a45)!important;box-shadow:0 5px 13px #0006!important}
+body.in-game .opponent-row{display:contents!important}
+body.in-game .opponent-row .opponent{position:absolute!important;top:50%!important;z-index:5!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;width:clamp(66px,12vw,104px)!important;min-height:88px!important;padding:6px 3px!important;transform:translateY(-50%)!important;border:2px solid #b9a477!important;border-radius:15px!important;background:linear-gradient(145deg,#214968f5,#102a45f5)!important;box-shadow:0 5px 13px #0007!important}
+body.in-game .opponent-row #seat1{left:-5px!important;right:auto!important}
+body.in-game .opponent-row #seat3{right:-5px!important;left:auto!important}
+body.in-game .opponent .seat-avatar{width:29px!important;height:29px!important;margin:0 auto 3px!important;border:1px solid #d9c18a!important;background:#244966!important;color:#f4d89b!important}
+body.in-game .opponent .seat-info b{font-size:10px!important;color:#f7e7c5!important}
+body.in-game .opponent .seat-info small{font-size:9px!important;color:#d6dbe0!important}
+body.in-game .opponent.active{border-color:#75d486!important;box-shadow:0 0 0 2px #75d48666,0 0 14px #75d48655!important}
+body.in-game .game-bottom{order:2!important;position:relative!important;width:88%!important;min-height:110px!important;margin:0 auto!important;padding:10px 12px!important;display:grid!important;grid-template-columns:1fr!important;gap:6px!important;border:2px solid #b79a68!important;border-radius:17px!important;background:linear-gradient(145deg,#8c5732,#4b2b1c)!important;box-shadow:inset 0 0 0 4px #b87945,0 7px 16px #0007!important}
+body.in-game .hand-head{color:#f7e8c8!important;font-size:12px!important}
+body.in-game .hand-head span{color:#f1d9a7!important}
+body.in-game .hand{min-height:40px!important;justify-content:center!important;gap:4px!important;padding:4px 2px!important;overflow-x:auto!important}
+body.in-game .hand .domino{width:42px!important;height:29px!important;flex:0 0 42px!important;background:#f5ecd8!important}
+body.in-game .game-actions{display:flex!important;justify-content:center!important;gap:8px!important}
+body.in-game .game-actions .btn{flex:1!important;max-width:140px!important;padding:8px 5px!important;border-radius:22px!important;background:linear-gradient(145deg,#f4dda5,#bd914d)!important;color:#3c2a17!important;border:1px solid #f8e8bf!important;box-shadow:0 3px 0 #704b28!important;font-size:10px!important}
+body.in-game .game-actions .btn.ghost{background:linear-gradient(145deg,#284b68,#142e49)!important;color:#f1dfb9!important;border-color:#b6a17a!important}
+body.in-game .chat-panel{order:3!important;width:100%!important;min-height:185px!important;max-height:270px!important;margin-top:2px!important;border:2px solid #b9a477!important;border-radius:20px!important;background:linear-gradient(145deg,#102f4e,#0a213a)!important;box-shadow:0 8px 18px #0006!important}
+body.in-game .chat-head{justify-content:center!important;padding:8px 12px!important;border-bottom:1px solid #b9a47766!important;color:#f7e5bf!important}
+body.in-game .chat-head b{padding:4px 20px!important;border:2px solid #b9a477!important;border-radius:14px!important;background:#183c5a!important}
+body.in-game .chat-head small{display:none!important}
+body.in-game .chat-messages{min-height:0!important;padding:10px!important;gap:8px!important}
+body.in-game .chat-message{max-width:82%!important;padding:8px 11px!important;border-radius:13px!important;background:#315875!important;color:#fff0d4!important;font-size:12px!important}
+body.in-game .chat-message.mine{background:#214d69!important}
+body.in-game .chat-form{padding:8px!important;gap:7px!important;border-top:1px solid #b9a47766!important}
+body.in-game .chat-form input{min-width:0!important;padding:10px 13px!important;border:1px solid #8ca9bd!important;border-radius:22px!important;background:#0a2945!important;color:#fff0d4!important}
+body.in-game .chat-form button{padding:8px 16px!important;border:1px solid #f8e4b1!important;border-radius:22px!important;background:linear-gradient(145deg,#f4d99b,#bd914f)!important;color:#3b2b1b!important}
+body.in-game.offline-game .chat-panel{display:none!important}
+@media(max-width:420px){
+ body.in-game .app-shell{padding:7px 9px 14px!important}
+ body.in-game .game-top{gap:5px!important;padding:6px!important}
+ body.in-game .scoreboard{gap:5px!important}
+ body.in-game .scoreboard small{font-size:9px!important}
+ body.in-game .scoreboard b{font-size:18px!important}
+ body.in-game .offline-pill{font-size:9px!important;padding:6px 7px!important}
+ body.in-game .icon-btn{width:31px!important;height:31px!important;flex-basis:31px!important;font-size:13px!important}
+ body.in-game .table-wrap{border-radius:35px!important;border-width:5px!important;padding:10px!important;margin:10px 0 12px!important}
+ body.in-game .table-center{inset:12px!important;padding:16px 5px!important;border-radius:22px!important}
+ body.in-game .opponent-row .opponent{width:63px!important;min-height:72px!important}
+ body.in-game .opponent-row #seat1{left:-3px!important}
+ body.in-game .opponent-row #seat3{right:-3px!important}
+ body.in-game .domino.board-tile{width:35px!important;height:24px!important;flex-basis:35px!important}
+ body.in-game .board .domino.double{width:25px!important;height:38px!important;flex-basis:25px!important}
+ body.in-game .board .domino.double .domino-art{width:38px!important;height:25px!important}
+ body.in-game .game-bottom{width:94%!important;padding:8px!important}
+ body.in-game .hand .domino{width:35px!important;height:25px!important;flex-basis:35px!important}
+ body.in-game .hand .domino.double{width:35px!important;height:25px!important;flex-basis:35px!important}
+ body.in-game .chat-panel{max-height:240px!important}
+}
