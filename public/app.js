@@ -137,18 +137,18 @@ function renderSeats(room){
 }
 function boardPathPositions(){
  const out=[];
- out.push({r:2,c:3},{r:2,c:4},{r:2,c:5},{r:2,c:6});
+ out.push({r:0,c:3},{r:0,c:4},{r:0,c:5},{r:0,c:6});
+ for(let c=6;c>=1;c--)out.push({r:1,c});
+ for(let c=1;c<=6;c++)out.push({r:2,c});
  for(let c=6;c>=1;c--)out.push({r:3,c});
  for(let c=1;c<=6;c++)out.push({r:4,c});
- for(let c=6;c>=1;c--)out.push({r:1,c});
- for(let c=1;c<=6;c++)out.push({r:0,c});
  return out;
 }
 function renderBoardChain(tiles){
  const path=boardPathPositions();
  return tiles.map((t,i)=>{
   const p=path[i]||{r:Math.floor(i/6),c:(i%6)+1};
-  const turn=i>0&&(i%6===0);
+  const turn=i>0&&p.r!==path[i-1].r;
   const cls='board-tile'+(t.a===t.b?' double':'')+(turn?' path-turn':'');
   return '<div class="board-cell" style="grid-row:'+(p.r+1)+';grid-column:'+p.c+'">'+dominoHTML({a:t.left,b:t.right},cls)+'</div>';
  }).join('');
