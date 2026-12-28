@@ -41,8 +41,12 @@ const publicRoom = room => ({
     hands: room.game.hands.map((hand, seat) => hand && room.players[seat]?.id === room.viewerId ? hand : undefined),
     handCounts: room.game.hands.map(h => h?.length || 0),
     board: room.game.board, current: room.game.current, ends: room.game.ends,
-    scores: room.game.scores, boneyardCount: room.game.boneyard.length,
-    passes: room.game.passes, lastAction: room.game.lastAction, round: room.game.round
+    scores: room.game.scores, boneyardCount: 0,
+    passes: room.game.passes, lastAction: room.game.lastAction, round: room.game.round,
+    roundWinner: room.game.roundWinner, winner: room.game.winner,
+    revealedHands: ['round-over','finished'].includes(room.status) && [0,1].includes(room.game.roundWinner)
+      ? room.game.hands.map((hand, seat) => team(seat) !== room.game.roundWinner ? hand.map(t => ({...t})) : null)
+      : [null,null,null,null]
   } : null
 });
 function emitRoom(room) {
@@ -66,19 +70,24 @@ function startGame(room, preserveScore = false) {
   const handSize = Math.min(Number(room.rules.handSize), maxHand(maxPip));
   const hands = [[], [], [], []];
   for (let i = 0; i < handSize; i++) for (let s = 0; s < 4; s++) hands[s].push(pile.pop());
-  let startSeat = 0; let best = -1;
-  if (preserveScore && room.game?.roundWinner === 0 || preserveScore && room.game?.roundWinner === 1) {
+  let startSeat = 0, board = [], ends = null, lastAction = 'بدأت الجولة';
+  if (preserveScore && [0,1].includes(room.game?.roundWinner)) {
     const winningTeam = room.game.roundWinner;
     const candidates = [winningTeam, winningTeam + 2];
     startSeat = candidates[Math.floor(Math.random() * candidates.length)];
+    lastAction = 'الفريق الفائز يبدأ الجولة بحجر من اختياره';
   } else {
-    for (let s = 0; s < 4; s++) for (const t of hands[s]) {
-      const score = t.a === t.b ? 100 + t.a : t.a + t.b;
-      if (score > best) { best = score; startSeat = s; }
-    }
+    const openerSeat = hands.findIndex(hand => hand.some(t => t.a === 6 && t.b === 6));
+    if (openerSeat < 0) throw new Error('حجر 6-6 غير موجود في التوزيع');
+    const openerIndex = hands[openerSeat].findIndex(t => t.a === 6 && t.b === 6);
+    const opener = hands[openerSeat].splice(openerIndex, 1)[0];
+    board.push({ ...opener, left: 6, right: 6 });
+    ends = { left: 6, right: 6 };
+    startSeat = (openerSeat + 1) % 4;
+    lastAction = room.players[openerSeat].name + ' بدأ بحجر 6-6';
   }
-  room.game = { hands, boneyard: pile, board: [], ends: null, current: startSeat,
-    scores: previousScores, passes: 0, lastAction: 'بدأت الجولة', round: nextRound };
+  room.game = { hands, boneyard: [], board, ends, current: startSeat,
+    scores: previousScores, passes: 0, lastAction, round: nextRound };
   room.status = 'playing'; emitRoom(room);
 }
 function team(seat) { return seat % 2; }
@@ -91,10 +100,11 @@ function finishRound(room, winningTeam, reason) {
   const points = g.hands.reduce((sum, hand, seat) => sum + (team(seat) === winningTeam ? 0 : hand.reduce((n, t) => n + t.a + t.b, 0)), 0);
   g.scores[winningTeam] += points;
   g.lastAction = `${reason} — الفريق ${winningTeam + 1} يضيف ${points} نقطة`;
+  g.roundWinner = winningTeam;
   if (g.scores[winningTeam] >= Number(room.rules.targetScore)) {
     room.status = 'finished'; g.winner = winningTeam;
   } else {
-    room.status = 'round-over'; g.roundPoints = points; g.roundWinner = winningTeam;
+    room.status = 'round-over'; g.roundPoints = points;
   }
 }
 function advance(room) { room.game.current = (room.game.current + 1) % 4; }
@@ -161,7 +171,7 @@ io.on('connection', socket => {
       maxPip: [6, 9, 12].includes(Number(rules?.maxPip)) ? Number(rules.maxPip) : 6,
       handSize: Math.max(5, Math.min(12, Number(rules?.handSize) || 7)),
       targetScore: Math.max(50, Math.min(300, Number(rules?.targetScore) || 100)),
-      allowDraw: rules?.allowDraw !== false
+      allowDraw: false
     }, players: [null, null, null, null], game: null };
     room.rules.handSize = Math.min(room.rules.handSize, maxHand(room.rules.maxPip));
     const token = newToken();
@@ -190,7 +200,7 @@ io.on('connection', socket => {
       maxPip: [6, 9, 12].includes(Number(rules?.maxPip)) ? Number(rules.maxPip) : room.rules.maxPip,
       handSize: Math.max(5, Math.min(12, Number(rules?.handSize) || room.rules.handSize)),
       targetScore: Math.max(50, Math.min(300, Number(rules?.targetScore) || room.rules.targetScore)),
-      allowDraw: rules?.allowDraw === true || rules?.allowDraw === 'true'
+      allowDraw: false
     };
     room.rules.handSize = Math.min(room.rules.handSize, maxHand(room.rules.maxPip));
     emitRoom(room);
@@ -227,23 +237,7 @@ io.on('connection', socket => {
     if (g.hands[seat].length === 0) { finishRound(room, team(seat), `${room.players[seat].name} أنهى قطعه`); emitRoom(room); return; }
     advance(room); emitRoom(room);
   });
-  socket.on('game:draw', () => {
-    const { room, seat } = getPlayer(socket); if (!room || room.status !== 'playing') return;
-    const g = room.game; if (g.current !== seat) return errorTo(socket, 'ليس دورك الآن.');
-    if (!room.rules.allowDraw) return errorTo(socket, 'السحب معطّل في هذه الغرفة.');
-    if (hasMove(g.hands[seat], g.ends)) return errorTo(socket, 'لديك قطعة قابلة للعب؛ لا يمكنك السحب.');
-    if (!g.boneyard.length) {
-      g.passes++; g.lastAction = `${room.players[seat].name} مرّر الدور`; advance(room);
-      if (!maybeBlocked(room)) emitRoom(room); else emitRoom(room);
-      return;
-    }
-    const tile = g.boneyard.pop(); g.hands[seat].push(tile);
-    g.lastAction = `${room.players[seat].name} سحب قطعة`;
-    if (!hasMove(g.hands[seat], g.ends) && g.boneyard.length === 0) {
-      // Player may pass on the next action if no legal move remains.
-    }
-    emitRoom(room);
-  });
+  socket.on('game:draw', () => errorTo(socket, 'لا يوجد مخزون للسحب في مباراة أربعة لاعبين.'));
   socket.on('game:pass', () => {
     const { room, seat } = getPlayer(socket); if (!room || room.status !== 'playing') return;
     const g = room.game; if (g.current !== seat) return errorTo(socket, 'ليس دورك الآن.');
@@ -274,6 +268,12 @@ io.on('connection', socket => {
     const { room, seat } = getPlayer(socket); const message = sanitizeChat(text);
     if (!room || !message || seat < 0) return;
     io.to(room.code).emit('chat:message', { name: room.players[seat].name, seat, text: message, at: Date.now() });
+  });
+  socket.on('game:rematch', () => {
+    const { room, seat } = getPlayer(socket);
+    if (!room || seat < 0 || room.status !== 'finished') return;
+    if (room.players.some(p => !p?.connected)) return errorTo(socket, 'يجب أن يكون اللاعبون الأربعة متصلين لإعادة المباراة.');
+    startGame(room, false);
   });
   socket.on('game:next', () => {
     const { room, seat } = getPlayer(socket); if (!room || seat < 0 || room.status !== 'round-over') return;
