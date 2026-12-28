@@ -714,3 +714,35 @@ body.in-game .empty-board{
 }
 
 body.in-game .board-cell.reverse .domino.board-tile .domino-art{transform:rotate(180deg)!important}\n
+/* Centered vertical chain: start tile stays at the board center and both
+   open ends grow vertically before turning outward around the table. */
+body.in-game .board{
+ width:min(calc(100% - 72px),390px)!important;
+ aspect-ratio:2/1!important;
+ height:auto!important;
+ max-height:100%!important;
+ overflow:visible!important;
+}
+body.in-game .board-cell{
+ width:12.5%!important;
+ height:25%!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+}
+body.in-game .board .domino.board-tile{
+ width:100%!important;
+ height:50%!important;
+ max-width:none!important;
+ max-height:none!important;
+ aspect-ratio:2/1!important;
+ transform:none!important;
+}
+body.in-game .board-cell.vertical .domino.board-tile{
+ transform:rotate(90deg)!important;
+}
+body.in-game .board .domino.board-tile .domino-art{
+ width:100%!important;
+ height:100%!important;
+ display:block!important;
+}
