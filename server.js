@@ -79,12 +79,8 @@ function startGame(room, preserveScore = false) {
   } else {
     const openerSeat = hands.findIndex(hand => hand.some(t => t.a === 6 && t.b === 6));
     if (openerSeat < 0) throw new Error('حجر 6-6 غير موجود في التوزيع');
-    const openerIndex = hands[openerSeat].findIndex(t => t.a === 6 && t.b === 6);
-    const opener = hands[openerSeat].splice(openerIndex, 1)[0];
-    board.push({ ...opener, left: 6, right: 6 });
-    ends = { left: 6, right: 6 };
-    startSeat = (openerSeat + 1) % 4;
-    lastAction = room.players[openerSeat].name + ' بدأ بحجر 6-6';
+    startSeat = openerSeat;
+    lastAction = room.players[openerSeat].name + ' يبدأ بحجر 6-6';
   }
   room.game = { hands, boneyard: [], board, ends, current: startSeat,
     scores: previousScores, passes: 0, lastAction, round: nextRound };
@@ -218,6 +214,7 @@ io.on('connection', socket => {
     const g = room.game; if (g.current !== seat) return errorTo(socket, 'ليس دورك الآن.');
     const idx = g.hands[seat].findIndex(t => t.id === String(tileId)); if (idx < 0) return;
     const tile = g.hands[seat][idx]; let placed;
+    if (!g.ends && g.round === 1 && (tile.a !== 6 || tile.b !== 6)) return errorTo(socket, 'الجولة الأولى تبدأ بحجر 6-6 فقط.');
     if (!g.ends) {
       placed = { ...tile, left: tile.a, right: tile.b };
       g.board.push(placed); g.ends = { left: tile.a, right: tile.b };
