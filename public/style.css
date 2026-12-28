@@ -670,3 +670,45 @@ body.in-game .board .domino.board-tile.double{
 body.in-game .board .domino.board-tile.double.vertical{
  width:22px!important;height:min(100%,38px)!important;aspect-ratio:1/1!important;
 }
+
+/* Physical domino chain: tiles are placed as equal-length connected segments,
+   not as unrelated grid cells. The board scales as one coherent surface. */
+body.in-game .table-center{
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;gap:5px!important;min-height:0!important;
+}
+body.in-game .board{
+ position:relative!important;display:block!important;
+ width:min(100%,420px)!important;height:auto!important;aspect-ratio:6/4!important;
+ flex:0 1 auto!important;max-height:100%!important;min-height:0!important;
+ margin:auto!important;padding:0!important;overflow:visible!important;
+ border:0!important;background:transparent!important;box-shadow:none!important;
+}
+body.in-game .board-cell{
+ position:absolute!important;left:0;top:0;width:16.6666667%!important;height:12.5%!important;
+ min-width:0!important;min-height:0!important;display:block!important;
+ overflow:visible!important;transform:translate(-50%,-50%)!important;
+ z-index:1;
+}
+body.in-game .board .domino.board-tile{
+ position:relative!important;display:block!important;
+ width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+ aspect-ratio:2/1!important;flex:none!important;transform:none!important;
+}
+body.in-game .board .domino.board-tile .domino-art{
+ position:static!important;width:100%!important;height:100%!important;
+ display:block!important;transform:none!important;
+}
+body.in-game .board-cell.vertical .domino.board-tile{
+ transform:rotate(90deg)!important;
+}
+body.in-game .board-cell.vertical .domino.board-tile .domino-art{
+ transform:none!important;
+}
+body.in-game .board-cell .domino{border-radius:4px!important}
+body.in-game .empty-board{
+ position:absolute!important;inset:0!important;display:grid!important;place-items:center!important;
+}
+@media(max-width:420px){
+ body.in-game .board{width:min(100%,390px)!important}
+}
