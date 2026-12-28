@@ -147,31 +147,39 @@ function renderSeats(room){
  const seatHTML=(p,i)=>p?`<div class="seat ${p.connected?'':'offline'}"><div class="avatar">${i+1}</div><div><div class="seat-name">${esc(p.name)} ${i===mySeat?'(أنت)':''}</div><small>${p.connected?'متصل':'غير متصل'} · المقعد ${i+1}</small></div></div>`:`<div class="seat"><div class="avatar">＋</div><div><div class="seat-name">بانتظار لاعب</div><small>المقعد ${i+1}</small></div></div>`;
  $('teamA').innerHTML=seatHTML(room.players[0],0)+seatHTML(room.players[2],2);$('teamB').innerHTML=seatHTML(room.players[1],1)+seatHTML(room.players[3],3);
 }
-function boardBranch(count,startY,stepY,stepX){
- const out=[];let x=4,y=startY,dy=stepY;
- for(let i=0;i<count;i++){
-  let nx=x,ny=y+dy;
-  if(ny<0||ny>4){
-   nx=x+stepX;ny=y;dy=-dy;
-  }
-  if(nx<0||nx>8)break;
-  out.push({x1:x,y1:y,x2:nx,y2:ny,vertical:x===nx});
-  x=nx;y=ny;
- }
- return out;
-}
+const BOARD_UP_PATH=[
+ {x:5,y:1},{x:5,y:0},{x:4,y:0},{x:3,y:0},{x:2,y:0},{x:1,y:0},{x:0,y:0},
+ {x:0,y:1},{x:1,y:1},{x:2,y:1},{x:3,y:1},{x:4,y:1},{x:4,y:2},{x:3,y:2},
+ {x:2,y:2},{x:1,y:2},{x:0,y:2}
+];
+const BOARD_DOWN_PATH=[
+ {x:5,y:3},{x:5,y:4},{x:5,y:5},{x:6,y:5},{x:7,y:5},{x:8,y:5},{x:9,y:5},
+ {x:10,y:5},{x:11,y:5},{x:11,y:4},{x:10,y:4},{x:9,y:4},{x:8,y:4},{x:7,y:4},
+ {x:6,y:4},{x:6,y:3},{x:7,y:3},{x:8,y:3},{x:9,y:3},{x:10,y:3},{x:11,y:3}
+];
 function renderBoardChain(tiles,anchorId){
- const anchor=Math.max(0,tiles.findIndex(t=>String(t.id)===String(anchorId)));
- const up=boardBranch(anchor,1,-1,-1).reverse();
- const down=boardBranch(tiles.length-anchor-1,2,1,1);
- const segments=[...up,{x1:4,y1:1,x2:4,y2:2,vertical:true},...down];
- return tiles.map((t,i)=>{
-  const p=segments[i]||segments[segments.length-1];
-  const left=((p.x1+p.x2)/2/8)*100;
-  const top=((p.y1+p.y2)/2/4)*100;
-  const reverse=p.x2<p.x1||p.y2<p.y1;
-  const cls='board-tile'+(t.a===t.b?' double':'')+(p.vertical?' vertical':'')+(reverse?' reverse':'');
-  return '<div class="board-cell '+(p.vertical?'vertical':'horizontal')+'" style="left:'+left+'%;top:'+top+'%">'+dominoHTML({a:t.left,b:t.right},cls)+'</div>';
+ const found=tiles.findIndex(t=>String(t.id)===String(anchorId));
+ const anchor=found<0?0:found;
+ const center={x:5.5,y:2.5};
+ return tiles.map((tile,index)=>{
+  let point=center, toward=center;
+  if(index<anchor){
+   const distance=anchor-index;
+   point=BOARD_UP_PATH[distance-1]||BOARD_UP_PATH[BOARD_UP_PATH.length-1];
+   toward=distance===1?center:BOARD_UP_PATH[distance-2];
+  }else if(index>anchor){
+   const distance=index-anchor;
+   point=BOARD_DOWN_PATH[distance-1]||BOARD_DOWN_PATH[BOARD_DOWN_PATH.length-1];
+   toward=distance===1?center:BOARD_DOWN_PATH[distance-2];
+  }
+  const dx=toward.x-point.x,dy=toward.y-point.y;
+  let vertical=index===anchor?true:Math.abs(dy)>=Math.abs(dx);
+  if(tile.a===tile.b)vertical=!vertical;
+  const reverse=(Math.abs(dy)>Math.abs(dx)?dy<0:dx<0);
+  const left=((point.x+0.5)/12)*100;
+  const top=((point.y+0.5)/6)*100;
+  const cls='board-tile'+(tile.a===tile.b?' double':'')+(vertical?' vertical':'')+(reverse?' reverse':'');
+  return '<div class="board-cell '+(vertical?'vertical':'horizontal')+'" style="left:'+left+'%;top:'+top+'%">'+dominoHTML({a:tile.left,b:tile.right},cls)+'</div>';
  }).join('');
 }
 function renderGame(room){
