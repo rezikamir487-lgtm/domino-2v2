@@ -876,3 +876,18 @@ body.in-game .revealed-tiles .domino.double .domino-art{
  transform:none!important;
 }
 body.in-game .revealed-tiles .domino{display:block!important;overflow:hidden!important}
+
+
+/* Final tile-orientation rule: rotate the complete single SVG tile as a
+   unit so the matching half always faces the adjoining end. */
+body.in-game #board .domino.board-tile{
+ transform:var(--tile-angle,none)!important;
+ transform-origin:center center!important;
+}
+body.in-game #board .domino.board-tile .domino-art{
+ transform:none!important;
+}
+body.in-game #board .board-cell{
+ width:11.1111111%!important;
+ height:7.6923077%!important;
+}
