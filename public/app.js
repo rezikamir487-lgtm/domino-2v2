@@ -18,7 +18,7 @@ const PIP_LAYOUTS={0:[],1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],4:[[0,0]
 let dominoRenderId=0;
 function pipHTML(value,offset){
  const points=PIP_LAYOUTS[value]||[];
- return points.map(([x,y])=>'<circle cx="'+(offset+15+x*15)+'" cy="'+(10+y*20)+'" r="4.4"/>').join('');
+ return points.map(([x,y])=>'<circle cx="'+(offset+14+x*16)+'" cy="'+(10+y*20)+'" r="5.6"/>').join('');
 }
 function dominoHTML(tile, cls='', selectable=false){
  const id='domino-clip-'+(++dominoRenderId);
