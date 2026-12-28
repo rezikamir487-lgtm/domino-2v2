@@ -273,9 +273,10 @@ io.on('connection', socket => {
     startGame(room, false);
   });
   socket.on('game:next', () => {
-    const { room, seat } = getPlayer(socket); if (!room || seat < 0 || room.status !== 'round-over') return;
-    const winner = room.game.roundWinner;
-    if (winner !== -1 && team(seat) !== winner) return errorTo(socket, 'الجولة التالية متاحة للفريق الفائز فقط.');
+    const { room, seat } = getPlayer(socket);
+    if (!room || seat < 0 || room.status !== 'round-over') return;
+    // Any seated player may advance; restricting this to the winning team
+    // can leave the match stuck when the winner is offline or cannot tap.
     startGame(room, true);
   });
   socket.on('disconnect', () => dropPlayer(socket));
