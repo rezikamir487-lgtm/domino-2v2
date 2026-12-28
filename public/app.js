@@ -182,7 +182,7 @@ function renderBoardChain(tiles,anchorId){
    toward=distance===1?center:BOARD_DOWN_PATH[distance-2];
   }
   const dx=toward.x-point.x,dy=toward.y-point.y;
-  let vertical=index===anchor?false:Math.abs(dy)>=Math.abs(dx);
+  let vertical=index===anchor?(tile.a!==tile.b):Math.abs(dy)>=Math.abs(dx);
   if(tile.a===tile.b && index!==anchor)vertical=!vertical;
   const reverse=(Math.abs(dy)>Math.abs(dx)?dy<0:dx<0);
   const left=((point.x+0.5)/9)*100;
