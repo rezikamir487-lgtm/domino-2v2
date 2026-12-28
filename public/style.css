@@ -751,7 +751,7 @@ body.in-game .board .domino.board-tile .domino-art{
 body.in-game .board{
  position:relative!important;display:block!important;
  width:min(calc(100% - 72px),390px)!important;
- aspect-ratio:6/4!important;height:auto!important;
+ aspect-ratio:0.45!important;height:auto!important;
  overflow:visible!important;
 }
 body.in-game .board-cell{
@@ -761,7 +761,7 @@ body.in-game .board-cell{
  transform:translate(-50%,-50%)!important;overflow:visible!important;
 }
 body.in-game .board .domino.board-tile{
- width:100%!important;height:100%!important;
+ width:100%!important;height:50%!important;
  max-width:none!important;max-height:none!important;
  aspect-ratio:2/1!important;transform:rotate(90deg)!important;
 }
