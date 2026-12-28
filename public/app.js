@@ -148,31 +148,25 @@ function renderSeats(room){
  $('teamA').innerHTML=seatHTML(room.players[0],0)+seatHTML(room.players[2],2);$('teamB').innerHTML=seatHTML(room.players[1],1)+seatHTML(room.players[3],3);
 }
 function boardPathPositions(){
- const out=[{r:2,c:2}],seen=new Set(['2,2']);
- const dirs=[[0,1],[1,0],[0,-1],[-1,0]];
- let r=2,c=2,step=1,dir=0;
- while(out.length<36&&step<=7){
-  for(let twice=0;twice<2;twice++){
-   const [dr,dc]=dirs[dir%4];
-   for(let n=0;n<step;n++){
-    r+=dr;c+=dc;
-    if(r>=0&&r<6&&c>=0&&c<6&&!seen.has(r+','+c)){
-     seen.add(r+','+c);out.push({r,c});
-    }
-   }
-   dir++;
-  }
-  step++;
- }
- return out;
+ // A fixed Hamiltonian path: every cell is visited once and every
+ // consecutive pair is adjacent. This prevents skipped cells and overlaps.
+ return [
+  [2,2],[2,3],[2,4],[2,5],[3,5],[4,5],
+  [5,5],[5,4],[5,3],[5,2],[5,1],[5,0],
+  [4,0],[4,1],[4,2],[4,3],[4,4],[3,4],
+  [3,3],[3,2],[3,1],[3,0],[2,0],[2,1],
+  [1,1],[1,0],[0,0],[0,1],[0,2],[1,2],
+  [1,3],[0,3],[0,4],[0,5],[1,5],[1,4]
+ ].map(([r,c])=>({r,c}));
 }
 function renderBoardChain(tiles){
  const path=boardPathPositions();
- return tiles.map((t,i)=>{
-  const p=path[i]||{r:Math.floor(i/6),c:(i%6)+1};
-  const turn=i>1&&((p.r-path[i-1].r)!==(path[i-1].r-path[i-2].r)||(p.c-path[i-1].c)!==(path[i-1].c-path[i-2].c));
-  const cls='board-tile'+(t.a===t.b?' double':'')+(turn?' path-turn':'');
-  return '<div class="board-cell" style="grid-row:'+(p.r+1)+';grid-column:'+p.c+'">'+dominoHTML({a:t.left,b:t.right},cls)+'</div>';
+ return tiles.slice(0,path.length).map((t,i)=>{
+  const p=path[i];
+  const prev=path[i-1],next=path[i+1];
+  const vertical=next?next.r!==p.r:prev?prev.r!==p.r:false;
+  const cls='board-tile'+(t.a===t.b?' double':'')+(vertical?' vertical':'');
+  return '<div class="board-cell" style="grid-row:'+(p.r+1)+';grid-column:'+(p.c+1)+'">'+dominoHTML({a:t.left,b:t.right},cls)+'</div>';
  }).join('');
 }
 function renderGame(room){
